@@ -1,6 +1,6 @@
 import sys, shutil, time
 from gradio_client import Client, handle_file
-c = Client("microsoft/TRELLIS.2", token="proxy-injected")
+c = Client("microsoft/TRELLIS.2")
 for n in sys.argv[1:]:
     t = time.time()
     try:
