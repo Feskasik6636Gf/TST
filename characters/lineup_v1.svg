@@ -1,0 +1,175 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1600 1000" width="1600" height="1000">
+<defs>
+<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9fb0c6"/><stop offset=".6" stop-color="#e9d9b4"/><stop offset="1" stop-color="#d9d6c8"/></linearGradient>
+<linearGradient id="gr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5fae3e"/><stop offset="1" stop-color="#3f8a2a"/></linearGradient>
+<filter id="shade" x="-5%" y="-5%" width="110%" height="110%"><feColorMatrix type="matrix" values="0 0 0 0 .23  0 0 0 0 .14  0 0 0 0 .3  0 0 0 .22 0"/></filter>
+<clipPath id="rh"><rect x="6" y="-900" width="300" height="1000"/></clipPath>
+<style>
+.o{stroke:#3a2418;stroke-width:3.2;stroke-linejoin:round;stroke-linecap:round}
+.f{fill:none;stroke:#3a2418;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+</style>
+</defs>
+<rect width="1600" height="1000" fill="url(#sky)"/>
+<path d="M0 560 L1600 560 L1600 640 L0 640Z" fill="#c9cdd6" opacity=".7"/>
+<rect y="640" width="1600" height="360" fill="url(#gr)"/>
+<path d="M0 930 H1600" stroke="#fff" stroke-width="5" opacity=".7"/>
+<g fill="#000" opacity=".18"><ellipse cx="260" cy="905" rx="110" ry="14"/><ellipse cx="620" cy="905" rx="150" ry="16"/><ellipse cx="1000" cy="905" rx="120" ry="14"/><ellipse cx="1340" cy="905" rx="110" ry="14"/></g>
+
+<!-- ============ 1. THIN ============ -->
+<g transform="translate(260,900)">
+<g id="c1">
+ <!-- ponytail -->
+ <path class="o" fill="#15151c" d="M18-735 C60-720 62-640 48-585 C40-560 30-585 34-620 C36-660 24-690 12-705Z"/>
+ <!-- arms -->
+ <path class="o" fill="#e6cbb2" d="M-46-648 C-60-600 -66-520 -64-440 L-58-415 L-48-418 C-46-500 -40-580 -36-640Z"/>
+ <path class="o" fill="#e6cbb2" d="M46-648 C60-600 66-520 62-445 L56-418 L46-420 C46-500 42-580 36-640Z"/>
+ <path class="o" fill="#e6cbb2" d="M-62-416 q-4 22 6 34 q8-4 8-20 l-2-14Z"/>
+ <path class="o" fill="#e6cbb2" d="M52-418 q-2 22 6 34 q8-4 8-20 l-3-14Z"/>
+ <!-- legs -->
+ <path class="o" fill="#e6cbb2" d="M-44-300 L-36-60 L-14-60 L-8-300Z"/>
+ <path class="o" fill="#e6cbb2" d="M8-300 L16-60 L40-60 L46-300Z"/>
+ <!-- slippers -->
+ <path class="o" fill="#2f3550" d="M-52-60 L-8-60 L-4-34 Q-30-26 -62-30 Q-64-46 -52-60Z"/>
+ <path class="o" fill="#2f3550" d="M12-60 L52-60 L60-34 Q34-26 6-30Z"/>
+ <!-- pants -->
+ <path class="o" fill="#2c3040" d="M-52-452 L52-452 L72-225 Q50-205 6-212 L0-300 L-6-212 Q-50-205 -72-225Z"/>
+ <path class="f" d="M-30-440 q4 60 -4 120 M22-440 q-4 60 6 130 M-40-290 q16 10 30 0"/>
+ <!-- tank top -->
+ <path class="o" fill="#7fd1c0" d="M-34-655 Q-20-632 0-630 Q20-632 34-655 L50-640 L40-452 L-42-452 L-50-640Z"/>
+ <path class="f" d="M-30-540 q8 14 0 40 M24-520 q-6 20 2 36"/>
+ <!-- neck + head -->
+ <path class="o" fill="#e6cbb2" d="M-9-690 H9 V-650 Q0-640 -9-650Z"/>
+ <ellipse class="o" fill="#e9cfb7" cx="0" cy="-722" rx="34" ry="44"/>
+ <!-- hair -->
+ <path class="o" fill="#15151c" d="M-38-724 C-40-780 36-786 38-722 C30-748 10-752 -4-748 C-14-736 -20-700 -34-680 C-44-690 -42-706 -38-724Z"/>
+ <path class="o" fill="#15151c" d="M-10-735 C-26-700 -28-690 -26-676 L-10-690Z"/>
+ <path class="f" d="M12-720 q8-4 14 0 M-6-712 q3 2 7 0 M-4-696 q6 4 14 0"/>
+ <path class="f" d="M13-716 q6 4 13 0"/>
+</g>
+<use href="#c1" filter="url(#shade)" clip-path="url(#rh)"/>
+</g>
+
+<!-- ============ 2. STRONGMAN ============ -->
+<g transform="translate(620,900)">
+<g id="c2">
+ <!-- legs -->
+ <path class="o" fill="#eab294" d="M-72-290 Q-86-200 -66-130 L-56-60 H-18 L-14-130 Q-4-210 -8-290Z"/>
+ <path class="o" fill="#eab294" d="M72-290 Q86-200 68-130 L58-60 H20 L16-130 Q6-210 8-290Z"/>
+ <path class="f" d="M-52-200 q8 20 4 44 M52-200 q-8 20 -4 44"/>
+ <!-- socks/shoes -->
+ <path class="o" fill="#f4f4f6" d="M-58-92 H-16 L-18-52 H-60Z M20-92 H62 L60-52 H18Z"/>
+ <path class="o" fill="#f6f6f8" d="M-64-56 H-14 L-6-18 Q-30-4 -70-12 Q-80-34 -64-56Z"/>
+ <path class="o" fill="#f6f6f8" d="M18-56 H68 L84-12 Q44-2 10-18Z"/>
+ <path class="o" fill="#3d6fd6" d="M-14-40 L-6-18 Q-14-10 -24-10 Z M26-40 L10-18 Q22-8 34-8Z"/>
+ <!-- arms -->
+ <path class="o" fill="#eab294" d="M-112-585 C-170-560 -176-440 -152-370 L-112-350 C-96-430 -86-500 -86-570Z"/>
+ <path class="o" fill="#eab294" d="M112-585 C170-560 176-440 152-370 L112-350 C96-430 86-500 86-570Z"/>
+ <path class="f" d="M-146-520 q12 26 4 60 M146-520 q-12 26 -4 60"/>
+ <!-- wristbands + fists -->
+ <path class="o" fill="#f0c33c" d="M-158-368 L-112-352 L-108-332 L-160-346Z"/>
+ <path class="o" fill="#f0c33c" d="M158-368 L112-352 L108-332 L160-346Z"/>
+ <path class="o" fill="#f3f3f5" d="M-160-346 L-108-332 Q-100-290 -124-276 Q-158-280 -166-310Z"/>
+ <path class="o" fill="#f3f3f5" d="M160-346 L108-332 Q100-290 124-276 Q158-280 166-310Z"/>
+ <path class="f" d="M-146-312 h24 M146-312 h-24"/>
+ <!-- shorts -->
+ <path class="o" fill="#2d5bc4" d="M-84-396 H84 L96-250 Q50-232 6-246 L0-300 L-6-246 Q-50-232 -96-250Z"/>
+ <path class="o" fill="#f2f4fa" d="M-96-256 Q-50-238 -6-252 L-6-244 Q-50-230 -97-247Z M96-256 Q50-238 6-252 L6-244 Q50-230 97-247Z"/>
+ <!-- singlet -->
+ <path class="o" fill="#2d5bc4" d="M-62-640 Q-20-600 0-596 Q20-600 62-640 L112-600 Q104-500 82-420 L70-396 H-70 L-82-420 Q-104-500 -112-600Z"/>
+ <path class="f" d="M-20-560 q20 14 40 0 M-50-500 q10 10 22 8 M50-500 q-10 10 -22 8"/>
+ <!-- chest skin -->
+ <path class="o" fill="#eab294" d="M-62-640 Q-20-600 0-596 Q20-600 62-640 L40-668 H-40Z"/>
+ <!-- belt -->
+ <path class="o" fill="#7b4a2a" d="M-90-430 H90 V-388 H-90Z"/>
+ <circle class="o" fill="#d9d2c4" cx="0" cy="-409" r="15"/><circle class="f" cx="0" cy="-409" r="7"/>
+ <!-- neck + head -->
+ <path class="o" fill="#eab294" d="M-30-700 H30 V-650 Q0-632 -30-650Z"/>
+ <ellipse class="o" fill="#eeb698" cx="-44" cy="-686" rx="9" ry="14"/><ellipse class="o" fill="#eeb698" cx="44" cy="-686" rx="9" ry="14"/>
+ <path class="o" fill="#eeb698" d="M-46-740 Q-48-690 -30-664 Q0-648 30-664 Q48-690 46-740Z"/>
+ <!-- beard -->
+ <path class="o" fill="#b23a1e" d="M-46-700 Q-44-664 -22-654 Q0-646 22-654 Q44-664 46-700 Q30-690 24-698 Q0-682 -24-698 Q-30-690 -46-700Z"/>
+ <path class="o" fill="#b23a1e" d="M-22-694 Q0-702 22-694 Q0-686 -22-694Z"/>
+ <path class="f" d="M-14-678 Q0-668 14-678"/>
+ <!-- hair flat top -->
+ <path class="o" fill="#c4512a" d="M-50-722 L-48-784 L-30-792 L-10-784 L12-794 L34-784 L48-780 L50-722 L40-740 Q0-750 -40-740Z"/>
+ <path class="f" d="M-34-784 v18 M-10-784 v16 M12-794 v22 M34-784 v16"/>
+ <!-- face -->
+ <path class="f" d="M-34-722 l22 4 M34-722 l-22 4"/>
+ <ellipse fill="#2a1a12" cx="-22" cy="-712" rx="4" ry="4.4"/><ellipse fill="#2a1a12" cx="22" cy="-712" rx="4" ry="4.4"/>
+ <path class="f" d="M-4-710 q-4 12 4 14 M0-700 q8 2 12 0"/>
+</g>
+<use href="#c2" filter="url(#shade)" clip-path="url(#rh)"/>
+</g>
+
+<!-- ============ 3. LONG-ARM ============ -->
+<g transform="translate(1000,900)">
+<g id="c3">
+ <!-- legs/pants -->
+ <path class="o" fill="#2e8a4a" d="M-52-452 H52 L56-300 L44-70 H12 L2-310 L-2-310 L-12-70 H-44 L-56-300Z"/>
+ <path class="f" d="M-30-420 q-6 80 -10 150 M30-420 q6 80 10 150 M-40-200 q6 40 -2 100"/>
+ <!-- boots -->
+ <path class="o" fill="#efeee8" d="M-48-120 L-10-120 L-8-44 Q-30-24 -64-32 Q-64-60 -48-120Z"/>
+ <path class="o" fill="#efeee8" d="M10-120 L48-120 Q62-60 66-32 Q34-26 12-44Z"/>
+ <!-- arms (long, heavy shoulder) -->
+ <path class="o" fill="#6b3f2a" d="M-52-645 C-120-640 -140-560 -130-470 C-126-420 -116-380 -108-336 L-92-300 L-78-310 C-72-380 -60-450 -50-520Z"/>
+ <path class="o" fill="#6b3f2a" d="M52-645 C120-640 136-560 128-470 C124-420 118-380 112-336 L96-300 L82-310 C76-380 62-450 50-520Z"/>
+ <path class="f" d="M-114-590 q-8 50 -2 110 M112-590 q8 50 4 110 M-110-520 q10 6 20 -2"/>
+ <!-- hands -->
+ <path class="o" fill="#6b3f2a" d="M-108-340 q-10 30 -6 48 q10 14 22 2 l4-44Z M112-340 q10 30 8 48 q-8 14 -22 2 l-4-44Z"/>
+ <!-- torso -->
+ <path class="o" fill="#6b3f2a" d="M-50-650 H50 L52-520 L40-440 H-40 L-52-520Z"/>
+ <!-- top -->
+ <path class="o" fill="#efeee8" d="M-6-655 L50-645 L46-540 L40-440 H-42 L-52-520 Z"/>
+ <path class="o" fill="#3da060" d="M-6-655 L50-645 L47-628 L-2-636Z"/>
+ <path class="f" d="M-40-500 q22 12 50 4 M-30-455 q16 6 40 2"/>
+ <!-- neck + head -->
+ <path class="o" fill="#6b3f2a" d="M-14-700 H14 V-652 Q0-644 -14-652Z"/>
+ <ellipse class="o" fill="#744530" cx="0" cy="-706" rx="38" ry="48"/>
+ <ellipse class="o" fill="#744530" cx="-38" cy="-702" rx="7" ry="12"/><ellipse class="o" fill="#744530" cx="38" cy="-702" rx="7" ry="12"/>
+ <path class="f" d="M-26-722 l18 2 M26-722 l-18 2"/>
+ <ellipse fill="#1f130d" cx="-16" cy="-712" rx="4" ry="4.4"/><ellipse fill="#1f130d" cx="16" cy="-712" rx="4" ry="4.4"/>
+ <path class="f" d="M0-708 q-4 12 3 14 M-10-680 q10 4 20 0"/>
+</g>
+<use href="#c3" filter="url(#shade)" clip-path="url(#rh)"/>
+</g>
+
+<!-- ============ 4. BLONDE ============ -->
+<g transform="translate(1340,900)">
+<g id="c4">
+ <!-- back leg -->
+ <path class="o" fill="#22232c" d="M10-400 L48-400 L44-210 L58-60 L30-60 L14-210Z"/>
+ <path class="o" fill="#f0c33c" d="M56-62 L26-62 L22-36 Q44-30 66-36Z"/>
+ <!-- front leg -->
+ <path class="o" fill="#22232c" d="M-40-400 L8-400 L8-210 L-34-70 L-62-76 L-30-220Z"/>
+ <path class="f" d="M-36-396 L-62-76" stroke="#f4f4f6" stroke-width="2.4"/>
+ <path class="o" fill="#f0c33c" d="M-34-74 L-64-80 L-82-46 Q-56-34 -26-50Z"/>
+ <!-- sleeves -->
+ <path class="o" fill="#eeeef2" d="M-44-632 C-86-640 -100-560 -96-480 L-90-440 L-66-440 C-64-500 -52-560 -34-600Z"/>
+ <path class="o" fill="#eeeef2" d="M44-632 C86-636 100-560 96-490 L70-420 L52-428 C54-500 50-560 34-600Z"/>
+ <path class="o" fill="#d53a3a" d="M-92-452 L-64-452 L-64-436 L-92-436Z"/>
+ <path class="o" fill="#e8cdb6" d="M-92-434 q-4 30 8 42 q14-8 12-40Z"/>
+ <path class="o" fill="#d53a3a" d="M52-432 L72-440 L78-424 L58-416Z"/>
+ <path class="o" fill="#e8cdb6" d="M56-414 q6 30 22 34 q10-12 2-40Z"/>
+ <!-- jacket body -->
+ <path class="o" fill="#eeeef2" d="M-48-640 Q0-612 48-640 L52-420 L-50-420Z"/>
+ <path class="o" fill="#d53a3a" d="M-52-648 Q-58-690 -90-668 Q-112-640 -96-600 Q-70-596 -50-612 Q0-590 50-612 Q70-596 96-600 Q112-640 90-668 Q58-690 52-648 Q0-620 -52-648Z"/>
+ <path class="o" fill="#d53a3a" d="M-50-612 Q0-590 50-612 L50-570 Q0-548 -50-570Z"/>
+ <path class="f" d="M0-624 V-420"/>
+ <path class="o" fill="#d53a3a" d="M-50-428 H52 V-414 H-50Z"/>
+ <!-- neck/head -->
+ <path class="o" fill="#e8cdb6" d="M-10-690 H10 V-640 Q0-630 -10-640Z"/>
+ <ellipse class="o" fill="#efd5bf" cx="0" cy="-722" rx="34" ry="44"/>
+ <ellipse class="o" fill="#efd5bf" cx="-34" cy="-718" rx="6" ry="10"/>
+ <!-- hair swept up -->
+ <path class="o" fill="#ecd88f" d="M-38-724 C-46-784 -10-816 36-800 C60-790 58-770 48-766 C54-748 44-726 38-722 C34-744 24-752 0-752 C-14-746 -24-744 -38-724Z"/>
+ <path class="o" fill="#ecd88f" d="M-12-796 C-6-830 22-830 30-800Z"/>
+ <path class="f" d="M-8-790 C0-776 10-764 24-760 M10-800 C16-786 26-776 36-774"/>
+ <!-- face -->
+ <path class="f" d="M-24-728 l18 2 M24-728 l-18 2"/>
+ <ellipse fill="#fff" stroke="#3a2418" stroke-width="1.8" cx="-14" cy="-716" rx="8" ry="6"/><ellipse fill="#fff" stroke="#3a2418" stroke-width="1.8" cx="14" cy="-716" rx="8" ry="6"/>
+ <circle fill="#7a5fc6" cx="-13" cy="-716" r="4.4"/><circle fill="#7a5fc6" cx="15" cy="-716" r="4.4"/>
+ <path class="f" d="M0-712 q-3 10 3 12 M-8-694 q8 5 16 0"/>
+</g>
+<use href="#c4" filter="url(#shade)" clip-path="url(#rh)"/>
+</g>
+</svg>
