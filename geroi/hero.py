@@ -303,15 +303,17 @@ for v in me.vertices:
     f0 = dr.cross(u0) * sg
     rv = (v.co - SJ) - dr * t * ARML
     phi = math.degrees(math.atan2(rv.dot(f0), rv.dot(u0)))
-    PH = H.get("delt_span", 112)
+    PH = H.get("delt_span", 105)
     q = min(1, abs(phi) / PH)
-    tb = H.get("delt_top", -.03) + H.get("delt_len", .40) * math.cos(q * math.pi / 2) ** .8
-    fd = (t - tb) * ARML
-    wt = math.cos(q * math.pi / 2) ** .55
-    ind = abs(phi) < PH and -.2 < t < .6 and rad < .16 and (armw(v) > .2 or x > SHL.x - .02)
-    SW = H.get("line_w", .0055)
-    REG["sd_delt"].append(fd / (SW * max(wt, .05)) if ind and wt > .12 else math.copysign(9, fd))
-    ao = (1 - fd / .04) * wt if ind and 0 < fd < .04 else 0
+    tb = H.get("delt_top", .04) + H.get("delt_len", .34) * math.cos(q * math.pi / 2) ** .8
+    ft = (t - tb) * ARML                                  # низ щитка: мыс к середине плеча
+    fp = (abs(phi) - PH) / 57.3 * max(rad, .05)           # передний и задний край: вверх к ключице
+    fd = max(ft, fp)
+    wt = (1 - .45 * q) * lerp(0, 1, (t + .16) / .12) * lerp(H.get("delt_back", .55), 1, (phi + 25) / 50)
+    ind = -.25 < t < .6 and rad < .17 and (armw(v) > .2 or x > SHL.x - .03) and abs(phi) < PH + 40
+    SW = H.get("line_w", .0065)
+    REG["sd_delt"].append(fd / (SW * max(wt, .05)) if ind and wt > .15 else math.copysign(9, fd))
+    ao = (1 - ft / .045) * wt if ind and 0 < ft < .045 and abs(phi) < PH else 0
     bulge = max(0, min(1, -fd / .035)) * wt if ind else 0
     # челюсть над шеей: линия спереди, к ушам тает
     dh = (v.co - PF).dot(NH)
