@@ -287,7 +287,7 @@ for v in me.vertices:
     isarm = armw(v) > .5
     wrist = (1 - t) * ARML                          # до запястья по руке, <0 на кисти
     front = y < P("Neck").y
-    nk = (neck - H.get("neck_depth", .125) + 1.15 * x if front else neck - .06 + .55 * x) - z
+    nk = (neck - H.get("neck_depth", .125) + (H.get("neck_u", 0) * x * x if H.get("neck_u") else 1.15 * x) if front else neck - .06 + .55 * x) - z
     hole = lerp(.30, .145, (z - (sh.z - .20)) / .15) - x
     # швы: рука вставлена в плечо, голова сидит на шее
     S0 = Vector((sg * SHL.x, SHL.y, SHL.z)) + Vector((-sg * H.get("seam_in", .03), 0, .02))
@@ -316,7 +316,7 @@ for v in me.vertices:
     REG["sd_short"].append(c)
     REG["sd_hem"].append(min(c, .016 - (z - CUT)))
     REG["sd_stripe"].append(min(c, v.normal.x * sg - .86, hips - .04 - z))
-    REG["sd_belt"].append(OFF if isarm else min(.034 - abs(z - (hips + .075)), .33 - x))
+    REG["sd_belt"].append(OFF if isarm else min(H.get("belt_w", .034) - abs(z - (hips + .075)), .33 - x))
     REG["sd_band"].append(min(wrist - .005, .055 - wrist) if isarm else OFF)
     REG["sd_glove"].append(.005 - wrist if isarm else OFF)
     REG["sd_sock"].append((ankle + H.get("sock_h", .10)) - z)
@@ -325,7 +325,7 @@ for v in me.vertices:
     hair.append(min(z - (top - lerp(.048, .175, (tt - .12) / .62) - H.get("hair_low", 0)), z - headz))
     REG["sd_mouth"].append(min(.034 - x, .040 - abs(z - mz), y - (yf + .043), yf + .13 - y))
     btop = lerp(mz + .016, ez - .045, (x - .030) / .045)
-    REG["sd_beard"].append(min(btop - z, z - (mz - .105), .098 - x, (yf + .115) - y, max(abs(z - mz) - .010, x - .030)) if "beard" in H else OFF)
+    REG["sd_beard"].append(min(btop - z, (v.co - PF).dot(NH) - .004, .098 - x, (yf + .115) - y, max(abs(z - mz) - .010, x - .030)) if "beard" in H else OFF)
     bag = H.get("baggy", 1.0)
     pv = max(0, min(1, max(a, 0) / .02)) * .45 + max(0, min(1, max(c, 0) / .02)) * lerp(1.0, .5, (z - knee - .17) / .22) * bag
     if "beard" in H and REG["sd_beard"][-1] > 0:
@@ -500,7 +500,7 @@ elif HS == "flat":                                  # площадка: пряд
     ztop = top + H.get("flat_h", .075)
     for c, n in roots(.0, .11, .02):
         p0 = c - n * .01
-        side = Vector((n.x, n.y, 0)) * .035
+        side = Vector((n.x, n.y, 0)) * H.get("flat_side", .035)
         pts = [p0 + side * (i / 5) ** .5 + Vector((0, 0, (ztop - p0.z) * i / 5)) for i in range(6)]
         tube(bm, pts, [.022] * 6, 8, .95)
 elif HS == "long":                                  # длинные пряди до плеч, хвост, чёлка набок
@@ -628,3 +628,6 @@ face(eyebrows_LR_up=2, eyebrows_LR_inner_up=1, eye_LR_opened_up=1.5, mouth_open=
 shot("t5.png", *F)
 face(mouth_corner_puller=1, eye_LR_slit=.1, eyebrows_left_up=2.2, eyebrows_right_down=1.4)
 shot("t6.png", *F)
+face()
+shot("t7.png", (.75, -1.5, sh.z + .05), (.22, 0, sh.z - .08), 50)
+shot("t8.png", (0, -2.6, top - .35), (0, 0, top - .40), 50)
