@@ -96,10 +96,12 @@ class N:
         """Освещённость, порезанная на ступени: 0 тень, 1 свет."""
         d, s, r = self.n("ShaderNodeBsdfDiffuse"), self.n("ShaderNodeShaderToRGB"), self.n("ShaderNodeValToRGB")
         d.inputs["Color"].default_value = (1, 1, 1, 1)
-        r.color_ramp.interpolation = "CONSTANT"
+        sf = H.get("soft", .035)                     # ширина мягкого перехода между тонами
+        r.color_ramp.interpolation = "EASE" if sf else "CONSTANT"
         e = r.color_ramp.elements
-        e[0].color = (0, 0, 0, 1); e[1].position = .33; e[1].color = (.72, .72, .72, 1)
-        k = e.new(.80); k.color = (1, 1, 1, 1)
+        e[0].color = (0, 0, 0, 1); e[0].position = .33 - sf; e[1].position = .33 + sf * .2; e[1].color = (.72, .72, .72, 1)
+        k = e.new(.80 - sf); k.color = (.72, .72, .72, 1)
+        k = e.new(.80 + sf * .2); k.color = (1, 1, 1, 1)
         self.link(d.outputs[0], s.inputs[0]); self.link(s.outputs[0], r.inputs[0])
         return r.outputs[0]
 
@@ -169,9 +171,12 @@ def layer(col, attr, k, edge=False, lo=0):
 col = b.mix(L, SKIN[1], SKIN[0])
 if H.get("hair_style", "spiky") != "bald":
     col = b.mix(b.attr("sd_hair", 0), col, b.mix(L, HAIR[1], HAIR[0]))
-SW = H.get("seam_w", .0032)
-col = b.mix(b.attr("sd_seam_a", -SW, SW), col, INK)
-col = b.mix(b.attr("sd_seam_h", -SW, SW), col, INK)
+_ao = b.n("ShaderNodeAttribute", attribute_name="sd_ao")
+_m = b.n("ShaderNodeMix", data_type="RGBA", blend_type="MULTIPLY")
+b.link(_ao.outputs["Fac"], _m.inputs[0]); b.link(col, _m.inputs[6]); _m.inputs[7].default_value = lin(H.get("ao_color", "#B8909A"))
+col = _m.outputs[2]
+col = b.mix(b.attr("sd_delt", -1, 1), col, INK)
+col = b.mix(b.attr("sd_jaw", -1, 1), col, INK)
 for a, k, e in (("sd_beard", "beard", False), ("sd_glove", "gloves", True), ("sd_sock", "socks", True)):
     if k in H:
         col = layer(col, a, k, e)
@@ -268,7 +273,7 @@ CUT = {"shorts": knee + .17, "knee": knee + .04, "capri": knee - .20, "long": an
 LOW = hips + H.get("top_low", -.05)
 WAIST = hips + H.get("waist", .05)
 _t = None
-REG = {k: [] for k in ("sd_seam_a", "sd_seam_h", "sd_tank", "sd_short", "sd_hair", "sd_mouth", "sd_beard", "sd_glove", "sd_sock", "sd_trim", "sd_yoke", "sd_zip",
+REG = {k: [] for k in ("sd_delt", "sd_jaw", "sd_ao", "sd_tank", "sd_short", "sd_hair", "sd_mouth", "sd_beard", "sd_glove", "sd_sock", "sd_trim", "sd_yoke", "sd_zip",
                        "sd_hem", "sd_stripe", "sd_belt", "sd_band")}
 hair, push = REG["sd_hair"], []
 PF = Vector((0, yf + .065, mz - .088))            # шов головы: под подбородком -> основание черепа
@@ -292,11 +297,32 @@ for v in me.vertices:
     nk = (neck - H.get("neck_depth", .125) + (H.get("neck_u", 0) * x * x if H.get("neck_u") else 1.15 * x) if front else neck - .06 + .55 * x) - z
     hole = lerp(.30, .145, (z - (sh.z - .20)) / .15) - x
     # швы: рука вставлена в плечо, голова сидит на шее
-    S0 = Vector((sg * SHL.x, SHL.y, SHL.z)) + Vector((-sg * H.get("seam_in", .03), 0, .02))
-    da = (v.co - S0).dot(dr)
-    REG["sd_seam_a"].append(da if (v.co - S0).length < .26 else math.copysign(9, da))
+    # дельта: щиток на внешней стороне плеча, мыс вниз к середине плеча руки
+    SJ = Vector((sg * SHL.x, SHL.y, SHL.z))
+    u0 = (Vector((0, 0, 1)) - dr * dr.z).normalized()
+    f0 = dr.cross(u0) * sg
+    rv = (v.co - SJ) - dr * t * ARML
+    phi = math.degrees(math.atan2(rv.dot(f0), rv.dot(u0)))
+    PH = H.get("delt_span", 112)
+    q = min(1, abs(phi) / PH)
+    tb = H.get("delt_top", -.03) + H.get("delt_len", .40) * math.cos(q * math.pi / 2) ** .8
+    fd = (t - tb) * ARML
+    wt = math.cos(q * math.pi / 2) ** .55
+    ind = abs(phi) < PH and -.2 < t < .6 and rad < .16
+    SW = H.get("line_w", .0034)
+    REG["sd_delt"].append(fd / (SW * max(wt, .05)) if ind and wt > .12 else math.copysign(9, fd))
+    ao = (1 - fd / .04) * wt if ind and 0 < fd < .04 else 0
+    bulge = max(0, min(1, -fd / .035)) * wt if ind else 0
+    # челюсть над шеей: линия спереди, к ушам тает
     dh = (v.co - PF).dot(NH)
-    REG["sd_seam_h"].append(dh if x < .11 and z > neck - .06 and z < ez + .02 else math.copysign(9, dh))
+    rr = Vector((v.co.x, v.co.y - HC.y, 0))
+    fc = -rr.y / rr.length if rr.length > 1e-4 else 0
+    wj = max(0, (fc - .15) / .85) ** .7
+    inh = x < .11 and neck - .06 < z < ez + .02
+    REG["sd_jaw"].append(dh / (SW * .85 * max(wj, .05)) if inh and wj > .1 else math.copysign(9, dh))
+    if inh and -.035 < dh < 0:
+        ao = max(ao, (1 + dh / .035) * wj)
+    REG["sd_ao"].append(min(1, ao))
     # верх
     if TOP_ == "tank":
         a = OFF if isarm else min(hole, nk, z - LOW)
@@ -332,6 +358,7 @@ for v in me.vertices:
     REG["sd_beard"].append(min(btop - z, (v.co - PF).dot(NH) - .004, .098 - x, (yf + .115) - y, max(abs(z - mz) - .010, x - .030)) if "beard" in H else OFF)
     bag = H.get("baggy", 1.0)
     pv = max(0, min(1, max(a, 0) / .02)) * .45 + max(0, min(1, max(c, 0) / .02)) * lerp(1.0, .5, (z - knee - .17) / .22) * bag
+    pv = max(pv, bulge * H.get("delt_bulge", .7))
     if "beard" in H and REG["sd_beard"][-1] > 0:
         pv += .35 * min(1, REG["sd_beard"][-1] / .015)
     if "belt" in H and REG["sd_belt"][-1] > 0:
