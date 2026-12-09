@@ -7,6 +7,7 @@ from mathutils import Vector, Matrix, Quaternion
 A = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
 OUT = A[0] if A else os.path.join(os.path.dirname(os.path.abspath(__file__)), "out")
 MODE = A[1] if len(A) > 1 else "preview"
+POSE = A[2] if len(A) > 2 else "stand"
 os.makedirs(OUT, exist_ok=True)
 bpy.ops.wm.read_factory_settings(use_empty=True)
 sc = bpy.context.scene
@@ -399,6 +400,52 @@ for s in S:
     bm.to_mesh(o.data); bm.free()
     SHOES[s] = o
 
+# ---------------------------------------------------------------- поза «идёт на камеру» (как на референсе)
+def rot_about(p, piv, axis, ang):
+    return piv + Matrix.Rotation(ang, 3, axis) @ (p - piv)
+
+
+def walk_leg(p):
+    """Левая нога (+x) шагает вперёд, правая отведена назад с согнутым коленом."""
+    q = p.copy()
+    for s_, a_hip, a_knee in ((1, -16, 6), (-1, 12, 22)):
+        w = smooth01((s_ * p.x + .02) / .04) * smooth01((.99 - p.z) / .12)
+        if w <= 0:
+            continue
+        hip = Vector((s_ * .1, 0, .93)); knee = Vector((s_ * .11, -.01, .5))
+        r = p.copy()
+        wk = smooth01((.56 - p.z) / .1)
+        if wk > 0:
+            r = r.lerp(rot_about(r, knee, "X", math.radians(a_knee)), wk)
+        r = rot_about(r, hip, "X", math.radians(a_hip))
+        q = q + (r - p) * w
+    return q - Vector((0, 0, .03))
+
+
+def walk_arm(p, s_):
+    a = p.copy()
+    we = smooth01((E[s_].z + .03 - p.z) / .08)                   # локоть чуть согнут, кулак вперёд-внутрь
+    a = a.lerp(rot_about(a, E[s_], "X", math.radians(-14)), we)
+    a = rot_about(a, J[s_], "Y", math.radians(s_ * 7))            # руки чуть в стороны, как у качка
+    a = rot_about(a, J[s_], "X", math.radians(8 * s_))            # отмашка против ног
+    return a - Vector((0, 0, .03))
+
+
+if POSE == "walk":
+    for o in list(CHAR.objects):
+        if o.type != "MESH":
+            continue
+        side = None
+        for s_ in S:
+            if o in (ARMS[s_], HANDS[s_]) or o.name == "Band" + str(s_):
+                side = s_
+        mw, mi = o.matrix_world, o.matrix_world.inverted()
+        for v in o.data.vertices:
+            p = mw @ v.co
+            v.co = mi @ (walk_arm(p, side) if side else walk_leg(p))
+        o.data.update()
+
+
 # одежда и шапка волос почти касаются тела: линии пересечения с телом им не нужны, только свой контур
 for o in CLOTH + [BUCK]:
     o.lineart.usage = "NO_INTERSECTION"
@@ -451,6 +498,9 @@ def shot(name, loc, at, lens, res=(900, 1200), rad=None):
     print("SHOT", name)
 
 
+if POSE == "walk":
+    shot("walk_front.png", (0, -4.0, .7), (0, 0, .98), 55, res=(651, 1209))
+    sys.exit(0)
 shot("v1_front34.png", (1.5, -4.6, 1.15), (0, 0, 1.0), 50)
 shot("v2_back.png", (-1.4, 4.6, 1.2), (0, 0, 1.0), 50)
 shot("v3_side.png", (4.8, -.3, 1.1), (0, 0, 1.0), 50)
