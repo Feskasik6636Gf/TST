@@ -1,5 +1,6 @@
 """Generates .github/workflows/render.yml: one matrix job per chunk of frames, then one job that joins, mixes voice, burns captions."""
-import json
+import json, sys
+TEST = "--test" in sys.argv
 NF = {1: 118, 2: 103, 3: 365, 4: 221, 5: 206, 6: 370, 7: 245, 8: 228}
 CH = 80
 inc = []
@@ -25,7 +26,7 @@ jobs:
       matrix:
         include:
 """
-for c in inc:
+for c in (inc[:1] if TEST else inc):
     y += "          - {scene: %d, a: %d, b: %d, name: %s}\n" % (c["scene"], c["a"], c["b"], c["name"])
 y += """    steps:
       - uses: actions/checkout@v4
@@ -44,13 +45,21 @@ y += """    steps:
       - run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq libxi6 libxkbcommon0 libsm6 libgl1 libxrender1 libxfixes3 >/dev/null
           pip install -q numpy pillow scipy opencv-python
+          python3 -c "import numpy,PIL,scipy,cv2; print('py ok')"; ls cartoon-kit/rick-match/stories/02-potato/rig/parts | head -3
       - if: steps.ph.outputs.cache-hit != 'true'
         run: python3 -I cartoon-kit/.claude/skills/rick-style-short/scripts/polyhaven.py kit --assets $PWD/cartoon-kit/rick-match/assets --yes | tail -2
       - name: Render frames
         working-directory: cartoon-kit/rick-match/stories/02-potato
         run: |
-          /opt/blender/blender -b -y --factory-startup -P potato.py -- --scene ${{ matrix.scene }} --pct 100 --samples 8 --frames ${{ matrix.a }}-${{ matrix.b }} --cpu --out $PWD/dbg/out 2>&1 | grep -E "^\\[s|Traceback|Error" | tail -30
-          ls dbg/out | wc -l
+          mkdir -p dbg/out
+          set +e
+          /opt/blender/blender -b -y --factory-startup -P potato.py -- --scene ${{ matrix.scene }} --pct 100 --samples 8 --frames ${{ matrix.a }}-${{ matrix.b }} --cpu --out $PWD/dbg/out > /tmp/render.log 2>&1
+          rc=$?; n=$(ls dbg/out | wc -l)
+          echo "blender rc=$rc frames=$n"
+          if [ "$rc" != "0" ] || [ "$n" = "0" ]; then
+            MSG=$(grep -v -E "INFO|WARNING" /tmp/render.log | tail -25 | cut -c1-220 | sed ':a;N;$!ba;s/\n/%0A/g')
+            echo "::error title=render failed rc=$rc frames=$n::$MSG"; exit 1
+          fi
       - name: Encode chunk
         working-directory: cartoon-kit/rick-match/stories/02-potato/dbg/out
         run: ffmpeg -loglevel error -framerate 24 -start_number ${{ matrix.a }} -i f%04d.png -frames:v $(( ${{ matrix.b }} - ${{ matrix.a }} + 1 )) -c:v libx264 -crf 10 -preset slow -pix_fmt yuv420p ../../../../../../${{ matrix.name }}.mp4
