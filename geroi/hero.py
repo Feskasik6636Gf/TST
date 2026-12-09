@@ -175,8 +175,17 @@ _ao = b.n("ShaderNodeAttribute", attribute_name="sd_ao")
 _m = b.n("ShaderNodeMix", data_type="RGBA", blend_type="MULTIPLY")
 b.link(_ao.outputs["Fac"], _m.inputs[0]); b.link(col, _m.inputs[6]); _m.inputs[7].default_value = lin(H.get("ao_color", "#B8909A"))
 col = _m.outputs[2]
-col = b.mix(b.attr("sd_delt", -1, 1), col, INK)
-col = b.mix(b.attr("sd_jaw", -1, 1), col, INK)
+def contour(col, dname, wname, width):
+    ad, aw = b.n("ShaderNodeAttribute", attribute_name=dname), b.n("ShaderNodeAttribute", attribute_name=wname)
+    ab, mw, sub, lt = (b.n("ShaderNodeMath", operation=o) for o in ("ABSOLUTE", "MULTIPLY", "SUBTRACT", "LESS_THAN"))
+    b.link(ad.outputs["Fac"], ab.inputs[0]); b.link(aw.outputs["Fac"], mw.inputs[0]); mw.inputs[1].default_value = width
+    b.link(ab.outputs[0], sub.inputs[0]); b.link(mw.outputs[0], sub.inputs[1]); b.link(sub.outputs[0], lt.inputs[0]); lt.inputs[1].default_value = 0
+    return b.mix(lt.outputs[0], col, INK)
+
+
+LW = H.get("line_w", .0065)
+col = contour(col, "sd_delt", "sd_delt_w", LW)
+col = contour(col, "sd_jaw", "sd_jaw_w", LW * .8)
 for a, k, e in (("sd_beard", "beard", False), ("sd_glove", "gloves", True), ("sd_sock", "socks", True)):
     if k in H:
         col = layer(col, a, k, e)
@@ -273,7 +282,7 @@ CUT = {"shorts": knee + .17, "knee": knee + .04, "capri": knee - .20, "long": an
 LOW = hips + H.get("top_low", -.05)
 WAIST = hips + H.get("waist", .05)
 _t = None
-REG = {k: [] for k in ("sd_delt", "sd_jaw", "sd_ao", "sd_tank", "sd_short", "sd_hair", "sd_mouth", "sd_beard", "sd_glove", "sd_sock", "sd_trim", "sd_yoke", "sd_zip",
+REG = {k: [] for k in ("sd_delt", "sd_delt_w", "sd_jaw", "sd_jaw_w", "sd_ao", "sd_tank", "sd_short", "sd_hair", "sd_mouth", "sd_beard", "sd_glove", "sd_sock", "sd_trim", "sd_yoke", "sd_zip",
                        "sd_hem", "sd_stripe", "sd_belt", "sd_band")}
 hair, push = REG["sd_hair"], []
 PF = Vector((0, yf + .065, mz - .088))            # шов головы: под подбородком -> основание черепа
@@ -309,20 +318,20 @@ for v in me.vertices:
     ft = (t - tb) * ARML                                  # низ щитка: мыс к середине плеча
     fp = (abs(phi) - PH) / 57.3 * max(rad, .05)           # передний и задний край: вверх к ключице
     fd = max(ft, fp)
-    wt = (1 - .45 * q) * lerp(0, 1, (t + .16) / .12) * lerp(H.get("delt_back", .55), 1, (phi + 25) / 50)
-    ind = -.25 < t < .6 and rad < .17 and (armw(v) > .2 or x > SHL.x - .03) and abs(phi) < PH + 40
-    SW = H.get("line_w", .0065)
-    REG["sd_delt"].append(fd / (SW * max(wt, .05)) if ind and wt > .15 else math.copysign(9, fd))
-    ao = (1 - ft / .045) * wt if ind and 0 < ft < .045 and abs(phi) < PH else 0
-    bulge = max(0, min(1, -fd / .035)) * wt if ind else 0
+    wt = ((1 - .45 * q) * lerp(0, 1, (t + .16) / .12) * lerp(H.get("delt_back", .55), 1, (phi + 25) / 50)
+          * lerp(1, 0, (rad - .12) / .05) * lerp(1, 0, (t - .45) / .1) * lerp(1, 0, (abs(phi) - PH - 10) / 25)
+          * max(lerp(0, 1, (armw(v) - .1) / .2), lerp(0, 1, (x - SHL.x + .05) / .03)))
+    REG["sd_delt"].append(fd); REG["sd_delt_w"].append(wt)
+    ao = (1 - ft / .045) * wt if 0 < ft < .045 and abs(phi) < PH else 0
+    bulge = max(0, min(1, -fd / .035)) * wt
     # челюсть над шеей: линия спереди, к ушам тает
     dh = (v.co - PF).dot(NH)
     rr = Vector((v.co.x, v.co.y - (yf + yb) / 2, 0))
     fc = -rr.y / rr.length if rr.length > 1e-4 else 0
     wj = max(0, (fc - .15) / .85) ** .7
-    inh = x < .11 and neck - .06 < z < ez + .02
-    REG["sd_jaw"].append(dh / (SW * .85 * max(wj, .05)) if inh and wj > .1 else math.copysign(9, dh))
-    if inh and -.035 < dh < 0:
+    wj *= lerp(1, 0, (x - .09) / .03) * lerp(0, 1, (z - neck + .06) / .03) * lerp(1, 0, (z - ez) / .03)
+    REG["sd_jaw"].append(dh); REG["sd_jaw_w"].append(wj)
+    if -.035 < dh < 0:
         ao = max(ao, (1 + dh / .035) * wj)
     REG["sd_ao"].append(min(1, ao))
     # верх
