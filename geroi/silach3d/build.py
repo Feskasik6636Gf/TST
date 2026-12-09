@@ -245,7 +245,7 @@ def iso_cut(bm, f):
                 pass
 
 
-def shell(src, name, keep, push, mat, regions=(), solid=.006):
+def shell(src, name, keep, push, mat, regions=(), solid=.006, deform=None):
     """Отдельный меш одежды: часть поверхности src, где keep(p) > 0; сдвиг наружу push(p) м; толщина solid.
     regions: [(поле, материал)] — части с другим материалом, тоже с ровным краем."""
     me = src.data.copy(); me.name = name
@@ -263,6 +263,8 @@ def shell(src, name, keep, push, mat, regions=(), solid=.006):
     bm.normal_update()
     for v in bm.verts:
         v.co += v.normal * push(v.co)
+    if deform:
+        deform(bm)
     bm.to_mesh(me); bm.free()
     for p in me.polygons:
         p.use_smooth = True
@@ -305,9 +307,39 @@ def hairline(p):
     return min(p.z - (1.818 - .115 * side - .06 * back), 1.84 - p.z)       # короткие виски и затылок под блоком
 
 
-HAIR.append(shell(HEAD, "HairCap", hairline, lambda p: .006, M["hair"], solid=.006))
-top = box("FlatTop", (0, .016, 1.872), (.204, .214, .118), M["hair"], .032)       # от линии роста волос, стенки вертикальные
-HAIR.append(top)
+ZB, ZF, HC = 1.795, 1.935, Vector((0, .012))         # от ZB вверх: прямые стенки, плоский верх на ZF
+AX, AY, NP = .108, .121, 4.0                           # периметр площадки: скруглённый прямоугольник
+
+
+def perim(dx, dy):
+    r = math.hypot(dx, dy) or 1e-6
+    c, s_ = abs(dx) / r, abs(dy) / r
+    return 1 / ((c / AX) ** NP + (s_ / AY) ** NP) ** (1 / NP)
+
+
+def flattop(bm):
+    up = [v for v in bm.verts if v.co.z > ZB]
+    zh = max(v.co.z for v in up)
+    band = {}
+    for v in up:                                       # радиус головы в каждом срезе и направлении
+        d = v.co.xy - HC
+        k = (round((v.co.z - ZB) / .006), round(math.degrees(math.atan2(d.y, d.x)) / 12))
+        band[k] = max(band.get(k, 0), d.length)
+    for v in up:
+        d = v.co.xy - HC
+        k = (round((v.co.z - ZB) / .006), round(math.degrees(math.atan2(d.y, d.x)) / 12))
+        ratio = d.length / band[k] if band[k] > 1e-6 else 0
+        u = (v.co.z - ZB) / (zh - ZB)
+        z = v.co.z + (ZF - zh) * u                        # низ у линии роста почти на месте
+        z = z + (ZF - z) * smooth01((u - .72) / .28)     # верх сплющить в площадку
+        if d.length > 1e-6:
+            v.co.xy = HC + d.normalized() * perim(d.x, d.y) * ratio
+        v.co.z = z
+
+
+HAIR.append(shell(HEAD, "Hair", lambda p: p.z - (1.818 - .115 * smooth01((abs(p.x) - .068) / .02) * smooth01((p.y + .075) / .03)
+                                              - .06 * smooth01((p.y - .02) / .05)),
+                  lambda p: .007, M["hair"], solid=.007, deform=flattop))
 fy = min(v.co.y for v in BODY.data.vertices if abs(v.co.x) < .02 and abs(v.co.z - 1.065) < .01)
 bk = bpy.data.meshes.new("Buckle"); bm = bmesh.new()
 bmesh.ops.create_cone(bm, cap_ends=True, segments=28, radius1=.036, radius2=.033, depth=.014)
@@ -335,7 +367,7 @@ for s in S:
     SHOES[s] = o
 
 # одежда и шапка волос почти касаются тела: линии пересечения с телом им не нужны, только свой контур
-for o in CLOTH + [BUCK, HAIR[0]]:
+for o in CLOTH + [BUCK]:
     o.lineart.usage = "NO_INTERSECTION"
 
 # ---------------------------------------------------------------- контуры: Line Art по всей коллекции
