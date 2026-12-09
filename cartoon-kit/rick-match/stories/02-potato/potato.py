@@ -344,7 +344,7 @@ log("scene ready, %d people, %d frames" % (len(TOONS), NF))
 if "--simonly" in a: sys.exit(0)
 
 # ================================================================ render
-FACEPNG = TR.paint_faces(TOONS, list(FRAMES), python="python3")
+FACEPNG = TR.paint_faces(TOONS, list(FRAMES), python=os.environ.get("FACE_PY", "python3"))
 log("faces painted")
 os.makedirs(OUT, exist_ok=True)
 fcs, fst = focus

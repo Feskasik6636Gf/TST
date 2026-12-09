@@ -52,6 +52,7 @@ y += """    steps:
         working-directory: cartoon-kit/rick-match/stories/02-potato
         run: |
           mkdir -p dbg/out
+          export FACE_PY=$(command -v python3); echo FACE_PY=$FACE_PY
           set +e
           /opt/blender/blender -b -y --factory-startup -P potato.py -- --scene ${{ matrix.scene }} --pct 100 --samples 8 --frames ${{ matrix.a }}-${{ matrix.b }} --cpu --out $PWD/dbg/out > /tmp/render.log 2>&1
           rc=$?; n=$(ls dbg/out | wc -l)
