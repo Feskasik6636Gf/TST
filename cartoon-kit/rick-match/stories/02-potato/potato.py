@@ -56,7 +56,7 @@ def sky_light(time_of_day):
         S.sky(NIGHT, 1.0, rot=40, sky_only=(1.7, 0.75), tint="#a8b8ff", sat=1.25)
         s = S.sun(205, 32.0, 4.2, "#b8ccff", angle=0.5, name="moon"); key = S.key_from_sun(s); moon_plain(205, 32.0); S.star_dome(center=(0, 10, 0.0))
         S.sun(25.0, 40.0, 0.7, "#7a90d8", angle=55.0, name="sky_fill", shadow=False)
-        sc.view_settings.exposure = 0.95; hz = ("#9aaee0", 0.0006)
+        sc.view_settings.exposure = 0.55; hz = ("#9aaee0", 0.0006)
     else:
         el, en, col = {"day": (34.0, 8.5, "#fff2dc"), "morning": (16.0, 8.5, "#ffd0a0"), "dusk": (9.0, 8.0, "#ff9a5a")}[time_of_day]
         S.sky(DAY, 1.0, sky_only=(1.05, 1.0), sun_az=-62, sat=1.3)
@@ -69,7 +69,7 @@ def sky_light(time_of_day):
 def world(time_of_day="day", manor=True, potatoes=1.0, seed=3):
     key = sky_light(time_of_day)
     hc = "#2e3c60" if time_of_day == "night" else "#e8d0a8"
-    gm = S.ground_mat("ground", [("leafy_grass", "#7a9a3c", 3.0, 0.55), ("dry_ground_01", "#7a5a3a", 2.5, 0.7), ("raked_dirt", "#6a4a30", 2.0, 0.7)],
+    gm = S.ground_mat("ground", ([("leafy_grass", "#4a6a6a", 3.0, 0.55), ("dry_ground_01", "#5a4a5a", 2.5, 0.7), ("raked_dirt", "#4a3a4a", 2.0, 0.7)] if time_of_day == "night" else [("leafy_grass", "#7a9a3c", 3.0, 0.55), ("dry_ground_01", "#7a5a3a", 2.5, 0.7), ("raked_dirt", "#6a4a30", 2.0, 0.7)]),
                       haze_col=hc, haze_d=(80, 900, 0.8))
     S.ground("ground", (330, 260), (330, 260), gz, gm, {"g1": lambda x, y: 1.0 if (5.5 < y < 31 and abs(x) < 17) else 0.0,
              "g2": lambda x, y: 1.0 if (5.5 < y < 31 and abs(x) < 17 and math.sin(x * 2.5) < 0.2) else 0.0}, center=(0, 20))
@@ -261,7 +261,7 @@ def scene4():
         face(t, fof(30.0) + 5 * i, "grin", look=0.0)
     world_lapse([(1, dict(el=34, en=8.5, col="#fff2dc", tint="#ffffff", expo=0.0)), (fof(28.0), dict(el=30, en=8.5, col="#fff2dc", tint="#ffffff", expo=0.0)),
                  (fof(29.6), dict(el=9, en=7.5, col="#ff9a5a", tint="#ffd8b0", expo=0.25)), (fof(30.8), dict(el=0.5, en=2.0, col="#ff6a40", tint="#8a88c8", expo=0.6, moon=1.5)),
-                 (fof(31.9), dict(el=-6, en=0.0, col="#6a78d0", tint="#a8b8ff", expo=0.95, moon=4.2)), (NF, dict(el=-6, en=0.0, col="#6a78d0", tint="#a8b8ff", expo=0.95, moon=4.2))])
+                 (fof(31.9), dict(el=-6, en=0.0, col="#6a78d0", tint="#a8b8ff", expo=0.55, moon=4.2)), (NF, dict(el=-6, en=0.0, col="#6a78d0", tint="#a8b8ff", expo=0.55, moon=4.2))])
     keys = [(1, V(-0.6, 2.4, 1.8), V(0.0, 8.0, 1.5), 23.0), (110, V(-0.3, 2.7, 1.8), V(0.0, 8.0, 1.5), 23.6), (NF, V(0.0, 3.0, 1.8), V(0.0, 8.0, 1.5), 24.0)]
     return keys, (lambda f: V(0.0, 8.0, 1.4), 6.0)
 
