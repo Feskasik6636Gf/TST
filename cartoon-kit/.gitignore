@@ -2,3 +2,4 @@ rick-match/assets/
 dbg/
 *.blend
 rig/faces/
+**/rig/faces/
