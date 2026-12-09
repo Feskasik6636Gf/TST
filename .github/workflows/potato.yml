@@ -1,0 +1,49 @@
+name: render-potato
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'potato/**'
+      - '.github/workflows/potato.yml'
+jobs:
+  stills:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    defaults: { run: { working-directory: potato } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm install --no-audit --no-fund
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq libnss3 libatk1.0-0 libatk-bridge2.0-0 libcups2 libdrm2 libxkbcommon0 libxcomposite1 libxdamage1 libxrandr2 libgbm1 libasound2t64 libpango-1.0-0 libcairo2 || true
+      - run: npx remotion browser ensure
+      - run: ./stills.sh
+      - uses: actions/upload-artifact@v4
+        with: { name: potato-stills, path: potato/stills/*.jpg }
+  video:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    defaults: { run: { working-directory: potato } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm install --no-audit --no-fund
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg libnss3 libatk1.0-0 libatk-bridge2.0-0 libcups2 libdrm2 libxkbcommon0 libxcomposite1 libxdamage1 libxrandr2 libgbm1 libasound2t64 libpango-1.0-0 libcairo2 || true
+      - run: npx remotion browser ensure
+      - name: Render
+        run: npx remotion render PotatoFilm out.mp4 --gl=angle --concurrency=4 --crf=18 --log=error
+      - name: Phone copy under 30 MB
+        run: ffmpeg -y -loglevel error -i out.mp4 -c:v libx264 -b:v 2800k -maxrate 3400k -bufsize 6000k -preset slow -c:a aac -b:a 128k -movflags +faststart out_phone.mp4 && ls -la out*.mp4
+      - uses: actions/upload-artifact@v4
+        with: { name: potato-video, path: "potato/out*.mp4" }
+      - name: Rick's Clips checker
+        continue-on-error: true
+        run: |
+          git clone --depth 1 https://github.com/Beerwerd/ricks-clips-checker /tmp/chk
+          pip install -q numpy opencv-python-headless pillow soundfile scipy
+          python3 /tmp/chk/scripts/measure.py out.mp4 --out gauge
+          python3 /tmp/chk/scripts/compare.py gauge | tee gauge/report_stdout.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: potato-gauge, path: potato/gauge }
