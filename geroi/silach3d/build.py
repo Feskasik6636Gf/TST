@@ -31,7 +31,24 @@ def toon(name, light, shade, mid=None):
     e[1].position, e[1].color = .37, mid
     k = e.new(.74); k.color = mid
     k = e.new(.80); k.color = lin(light)
-    t.links.new(d.outputs[0], s.inputs[0]); t.links.new(s.outputs[0], r.inputs[0]); t.links.new(r.outputs[0], em.inputs[0]); t.links.new(em.outputs[0], o.inputs[0])
+    L = t.links.new
+    L(d.outputs[0], s.inputs[0]); L(s.outputs[0], r.inputs[0])
+    # ободок (как в Panda-Toon-Shader): край силуэта на светлой стороне чуть светлее
+    lw, rr, mk, mx = n("ShaderNodeLayerWeight"), n("ShaderNodeValToRGB"), n("ShaderNodeMath"), n("ShaderNodeMix")
+    lw.inputs[0].default_value = .35
+    rr.color_ramp.interpolation = "EASE"
+    rr.color_ramp.elements[0].position, rr.color_ramp.elements[1].position = .55, .7
+    mk.operation = "MULTIPLY"; mk.inputs[1].default_value = .0
+    lt = n("ShaderNodeMath"); lt.operation = "MULTIPLY"
+    rl = n("ShaderNodeValToRGB"); rl.color_ramp.elements[0].position, rl.color_ramp.elements[1].position = .35, .6
+    mx.data_type = "RGBA"; mx.blend_type = "SCREEN"
+    mx.inputs[7].default_value = tuple(min(1, c * 1.0) for c in lin(light)[:3]) + (1,)
+    L(lw.outputs["Facing"], rr.inputs[0]); L(s.outputs[0], rl.inputs[0])
+    L(rr.outputs[0], lt.inputs[0]); L(rl.outputs[0], lt.inputs[1])
+    sc = n("ShaderNodeMath"); sc.operation = "MULTIPLY"; sc.inputs[1].default_value = .45
+    L(lt.outputs[0], sc.inputs[0]); L(sc.outputs[0], mx.inputs[0])
+    L(r.outputs[0], mx.inputs[6]); L(mx.outputs[2], em.inputs[0]); L(em.outputs[0], o.inputs[0])
+    t.nodes.remove(mk)
     return m
 
 
@@ -307,8 +324,8 @@ def hairline(p):
     return min(p.z - (1.818 - .115 * side - .06 * back), 1.84 - p.z)       # короткие виски и затылок под блоком
 
 
-ZB, ZF, HC = 1.795, 1.935, Vector((0, .012))         # от ZB вверх: прямые стенки, плоский верх на ZF
-AX, AY, NP = .108, .121, 4.0                           # периметр площадки: скруглённый прямоугольник
+ZB, ZF, HC = 1.78, 1.935, Vector((0, .022))         # от ZB вверх: прямые стенки, плоский верх на ZF
+AX, AY, NP = .088, .106, 4.0                           # периметр площадки: скруглённый прямоугольник
 
 
 def perim(dx, dy):
@@ -339,7 +356,23 @@ def flattop(bm):
 
 HAIR.append(shell(HEAD, "Hair", lambda p: p.z - (1.818 - .115 * smooth01((abs(p.x) - .068) / .02) * smooth01((p.y + .075) / .03)
                                               - .06 * smooth01((p.y - .02) / .05)),
-                  lambda p: .007, M["hair"], solid=.007, deform=flattop))
+                  lambda p: .007, M["hair"], solid=.007))
+# площадка-флэттоп: чистый скруглённый брусок (бевел + сглаживание), без сжатых срезов
+tm = bpy.data.meshes.new("HairTop"); bm = bmesh.new()
+bmesh.ops.create_cube(bm, size=1)
+bmesh.ops.scale(bm, vec=(2 * AX, 2 * AY, ZF - ZB), verts=bm.verts)
+bm.to_mesh(tm); bm.free()
+top = bpy.data.objects.new("HairTop", tm); CHAR.objects.link(top)
+top.location = (HC.x, HC.y, (ZB + ZF) / 2)
+bv = top.modifiers.new("Bev", "BEVEL"); bv.width = .03; bv.segments = 5; bv.limit_method = "NONE"
+sd = top.modifiers.new("Sub", "SUBSURF"); sd.levels = sd.render_levels = 2
+apply_all(top)
+for v in top.data.vertices:                       # чуть сужаем кверху и скругляем крышку
+    u = v.co.z / (ZF - ZB) + .5                    # координаты локальные, центр бруска в нуле
+    k_ = 1 - .05 * (1 - smooth01(u / .4)); v.co.x *= k_ + .05 * u; v.co.y *= k_ + .02 * u
+for pl in top.data.polygons: pl.use_smooth = True
+top.data.materials.append(M["hair"]); HAIR.append(top)
+for h in HAIR: h.visible_shadow = False             # без «ряби» от самозатенения
 fy = min(v.co.y for v in BODY.data.vertices if abs(v.co.x) < .02 and abs(v.co.z - 1.065) < .01)
 bk = bpy.data.meshes.new("Buckle"); bm = bmesh.new()
 bmesh.ops.create_cone(bm, cap_ends=True, segments=28, radius1=.036, radius2=.033, depth=.014)
