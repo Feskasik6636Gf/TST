@@ -308,8 +308,8 @@ for v in me.vertices:
     tb = H.get("delt_top", -.03) + H.get("delt_len", .40) * math.cos(q * math.pi / 2) ** .8
     fd = (t - tb) * ARML
     wt = math.cos(q * math.pi / 2) ** .55
-    ind = abs(phi) < PH and -.2 < t < .6 and rad < .16
-    SW = H.get("line_w", .0034)
+    ind = abs(phi) < PH and -.2 < t < .6 and rad < .16 and (armw(v) > .2 or x > SHL.x - .02)
+    SW = H.get("line_w", .0055)
     REG["sd_delt"].append(fd / (SW * max(wt, .05)) if ind and wt > .12 else math.copysign(9, fd))
     ao = (1 - fd / .04) * wt if ind and 0 < fd < .04 else 0
     bulge = max(0, min(1, -fd / .035)) * wt if ind else 0
@@ -326,6 +326,8 @@ for v in me.vertices:
     # верх
     if TOP_ == "tank":
         a = OFF if isarm else min(hole, nk, z - LOW)
+        if "strap_x" in H and not isarm:                # лямки через трапеции
+            a = max(a, min(H.get("strap_w", .022) - abs(x - H["strap_x"]), z - LOW))
     elif TOP_ == "one":                             # на одно плечо: закрыто левое (+x)
         k = (neck - sh.z + .17) / .26
         diag = (sh.z - .17 + (xs + .20) * k) - z

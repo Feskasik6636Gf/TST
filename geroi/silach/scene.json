@@ -32,7 +32,7 @@
   "flat_h": 0.04,
   "hair_low": -0.018,
   "top": "tank",
-  "neck_depth": 0.15,
+  "neck_depth": 0.17,
   "shirt": [
    "#2F58CC",
    "#1C2F7A"
@@ -125,6 +125,8 @@
     "arms/r-upperarm-shoulder-muscle-incr",
     0.8
    ]
-  ]
+  ],
+  "strap_x": 0.118,
+  "strap_w": 0.021
  }
 }
