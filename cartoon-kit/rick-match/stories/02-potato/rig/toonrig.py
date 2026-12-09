@@ -496,7 +496,7 @@ def paint_faces(toons, frames, python="python"):
             key = hashlib.md5(json.dumps(q, sort_keys=True).encode()).hexdigest()[:14]
             jobs.append(dict(role=t.role, key=key, fp=q, R=t.R)); out[(t.name, f)] = os.path.join(HERE, "faces", t.role, key + ".png")
     jp = os.path.join(HERE, "faces", "_jobs_%d.json" % os.getpid()); os.makedirs(os.path.dirname(jp), exist_ok=True); json.dump(jobs, open(jp, "w"))
-    subprocess.run([python, "-I", os.path.join(HERE, "toonparts.py"), "faces", jp, "-j", "10"], check=True)
+    subprocess.run([python, "-I", os.path.join(HERE, "toonparts.py"), "faces", jp, "-j", "10"], check=True, env={k: v for k, v in os.environ.items() if not k.startswith("PYTHON")})
     return out
 
 
