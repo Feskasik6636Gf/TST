@@ -1,0 +1,46 @@
+{
+ "about": "GTA: погони, трюки, истории",
+ "format": "short",
+ "fps": 30,
+ "pace": {
+  "hook_shot": 1.0,
+  "median": 1.5,
+  "p25": 0.8,
+  "p75": 2.2
+ },
+ "zoom": {
+  "share": 0.5,
+  "amount": 0.14,
+  "kinds": [
+   "in",
+   "punch",
+   "shake"
+  ]
+ },
+ "captions": {
+  "font": "Arial Black",
+  "color": "#FFFFFF",
+  "active": "#FF9F1A",
+  "outline": 7,
+  "upper": true,
+  "karaoke": true,
+  "pop": true,
+  "size": 113,
+  "words": 3
+ },
+ "audio": {
+  "max_pause": 0.22,
+  "under_voice_db": -16,
+  "solo_db": -4,
+  "on_beat": true
+ },
+ "transition": {
+  "type": "whip",
+  "every": 7
+ },
+ "notes": [
+  "Хук: удар, прыжок или взрыв в первую секунду.",
+  "Склейки в бит, самый сильный момент на сильную долю.",
+  "Замедление (speed 0.5) один раз на пике, не чаще."
+ ]
+}

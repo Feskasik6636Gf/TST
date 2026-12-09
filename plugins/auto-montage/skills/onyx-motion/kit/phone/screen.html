@@ -1,0 +1,70 @@
+<!doctype html>
+<!-- Phone screen for the hero shot: a neutral profile, put your own here, 390 x 844 css px (shot at x3). Pieces with data-piece lift off the screen in Blender. -->
+<html><head><meta charset="utf-8">
+<style>
+@font-face { font-family: Inter; font-weight: 400; src: url(../fonts/Inter-400.woff2); }
+@font-face { font-family: Inter; font-weight: 700; src: url(../fonts/Inter-700.woff2); }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 390px; height: 844px; overflow: hidden; background: #0b0914; color: #f3efff; font-family: Inter, sans-serif; }
+.abs { position: absolute; }
+svg { stroke: #f3efff; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.stat { position: absolute; top: 112px; width: 84px; text-align: center; }
+.stat b { display: block; font-size: 19px; letter-spacing: -.02em; }
+.stat span { font-size: 12.5px; color: #b9b1d6; }
+.btn { position: absolute; top: 300px; height: 36px; border-radius: 9px; font-size: 14px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+.hl { position: absolute; top: 356px; width: 66px; height: 66px; border-radius: 50%; background: #17132a; display: flex; align-items: center; justify-content: center; }
+.hl img { width: 62%; height: 62%; object-fit: contain; }
+.hlt { position: absolute; top: 428px; width: 66px; text-align: center; font-size: 11.5px; color: #e2dcf7; }
+.tile { position: absolute; width: 128.6px; height: 150px; overflow: hidden; background: #1a1530; }
+.tile img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.tile svg { position: absolute; right: 7px; top: 7px; width: 15px; height: 15px; fill: #fff; stroke: none; }
+</style></head><body>
+<!-- status bar -->
+<div class="abs" style="left:30px;top:17px;font-size:16px;font-weight:700">9:41</div>
+<div class="abs" style="left:132px;top:11px;width:126px;height:35px;border-radius:20px;background:#000"></div>
+<svg class="abs" style="right:66px;top:19px" width="19" height="14" viewBox="0 0 19 14" stroke="none" fill="#f3efff"><rect x="0" y="9" width="3.4" height="5" rx="1"/><rect x="5" y="6" width="3.4" height="8" rx="1"/><rect x="10" y="3" width="3.4" height="11" rx="1"/><rect x="15" y="0" width="3.4" height="14" rx="1"/></svg>
+<div class="abs" style="right:28px;top:19px;width:28px;height:14px;border-radius:4.5px;border:1.5px solid #9a93b5"><i style="position:absolute;left:1.5px;top:1.5px;bottom:1.5px;width:19px;border-radius:2.5px;background:#f3efff"></i></div>
+<!-- top bar -->
+<div class="abs" style="left:16px;top:58px;font-size:23px;font-weight:700;letter-spacing:-.03em">my.studio</div>
+<svg class="abs" style="left:108px;top:69px" width="13" height="9" viewBox="0 0 13 9"><path d="M1.5 1.5l5 5 5-5"/></svg>
+<svg class="abs" style="right:60px;top:60px" width="25" height="25" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><path d="M12 8v8M8 12h8"/></svg>
+<svg class="abs" style="right:16px;top:60px" width="25" height="25" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+<!-- avatar + what is offered instead of counters -->
+<div class="abs" data-piece="avatar" data-r="50%" style="left:14px;top:100px;width:90px;height:90px;border-radius:50%;background:#ffc56b;padding:3.5px">
+  <div style="width:100%;height:100%;border-radius:50%;border:3px solid #0b0914;background:linear-gradient(140deg,#7b5cff,#ff4d8d);display:flex;align-items:center;justify-content:center;font-size:38px;font-weight:700;color:#fff">M</div></div>
+<div class="stat" style="left:118px"><b>2D</b><span>animation</span></div>
+<div class="stat" style="left:204px"><b>3D</b><span>ads</span></div>
+<div class="stat" style="left:290px"><b>1 day</b><span>delivery</span></div>
+<!-- bio -->
+<div class="abs" style="left:16px;top:202px;font-size:14.5px;font-weight:700">My Studio</div>
+<div class="abs" style="left:16px;top:223px;font-size:14px;line-height:20px;color:#ebe6fb">2D and 3D videos made to order<br>Ads · Reels · Product films<br><span style="color:#ffc56b;font-weight:700">Write to us ↗</span></div>
+<!-- buttons -->
+<div class="btn" data-piece="btn0" data-r="9" style="left:16px;width:175px;background:#ffc56b;color:#1b1300">Order now</div>
+<div class="btn" data-piece="btn1" data-r="9" style="left:199px;width:175px;background:#2a2342">Message</div>
+<!-- highlights -->
+<div class="hl" data-piece="hl0" data-r="50%" style="left:16px;border:2.5px solid #ffc56b"><svg width="34" height="34" viewBox="0 0 24 24"><path d="M4 10v4h3l7 4V6L7 10z"/></svg></div>
+<div class="hl" data-piece="hl1" data-r="50%" style="left:104px;border:2.5px solid #9b7bff"><svg width="34" height="34" viewBox="0 0 24 24"><path d="M5 4h14v16H5zM9 4v16M15 4v16"/></svg></div>
+<div class="hl" data-piece="hl2" data-r="50%" style="left:192px;border:2.5px solid #ff4d8d"><svg width="34" height="34" viewBox="0 0 24 24"><path d="M4 9h16v11H4zM4 9l3-5h13l-3 5"/></svg></div>
+<div class="hl" data-piece="hl3" data-r="50%" style="left:280px;border:2.5px solid #35f08a"><svg width="34" height="34" viewBox="0 0 24 24"><path d="M6 8h12v11H6zM12 8V4M9 13h.1M15 13h.1"/></svg></div>
+<div class="hlt" style="left:16px">Ads</div><div class="hlt" style="left:104px">Reels</div><div class="hlt" style="left:192px">2D</div><div class="hlt" style="left:280px">3D</div>
+<!-- tabs -->
+<svg class="abs" style="left:85px;top:458px" width="24" height="24" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18M15 3v18M3 9h18M3 15h18"/></svg>
+<svg class="abs" style="left:280px;top:458px;stroke:#8f88ab" width="24" height="24" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><path d="M10 8.5v7l6-3.5z"/></svg>
+<div class="abs" style="left:0;top:490px;width:195px;height:1.5px;background:#f3efff"></div>
+<!-- grid -->
+<div id="grid"></div>
+<!-- bottom bar -->
+<div class="abs" style="left:0;top:764px;width:390px;height:80px;background:#0b0914;border-top:1px solid #221c38"></div>
+<svg class="abs" style="left:32px;top:778px" width="27" height="27" viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5V21h-6v-6H9v6H3z"/></svg>
+<svg class="abs" style="left:107px;top:778px" width="27" height="27" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/></svg>
+<svg class="abs" style="left:182px;top:778px" width="27" height="27" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><path d="M12 8v8M8 12h8"/></svg>
+<svg class="abs" style="left:257px;top:778px" width="27" height="27" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><path d="M10 8.5v7l6-3.5z"/></svg>
+<div class="abs" style="left:331px;top:777px;width:29px;height:29px;border-radius:50%;background:linear-gradient(140deg,#7b5cff,#ff4d8d);border:1.5px solid #f3efff"></div>
+<div class="abs" style="left:128px;top:831px;width:134px;height:5px;border-radius:3px;background:#f3efff"></div>
+<script>
+var g = document.getElementById('grid'), h = '';
+for (var i = 0; i < 9; i++) h += '<div class="tile" ' + (i < 3 ? 'data-piece="tile' + i + '" data-r="3" ' : '') + 'style="left:' + (i % 3) * 130.7 + 'px;top:' + (493 + Math.floor(i / 3) * 152) + 'px;background:linear-gradient(' + (120 + i * 25) + 'deg,hsl(' + (250 + i * 37) % 360 + ',75%,58%),hsl(' + (300 + i * 37) % 360 + ',70%,34%))">' +
+  '<svg viewBox="0 0 24 24"><path d="M6 3.5v17L20 12z"/></svg></div>';
+g.innerHTML = h;
+</script>
+</body></html>

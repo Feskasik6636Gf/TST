@@ -1,0 +1,19 @@
+{
+ "name": "Бег, удар, лицо",
+ "format": "16:9",
+ "shots": ["run", "punch", "face"],
+ "run_sec": 2.1333,
+ "face_sec": 1.4,
+ "emotion": "smirk",
+ "hero": {
+  "muscle": 1.0,
+  "weight": 0.6,
+  "skin": ["#F2B58C", "#A9583F"],
+  "hair": ["#4A2C35", "#1D1120"],
+  "shirt": ["#35B5A2", "#176070"],
+  "shorts": ["#35426E", "#171C38"],
+  "shoes": ["#E8604C", "#8E3A34"],
+  "eyes": "#2F6FB0"
+ },
+ "sounds": {}
+}

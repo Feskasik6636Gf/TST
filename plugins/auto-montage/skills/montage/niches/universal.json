@@ -1,0 +1,35 @@
+{
+ "about": "любая тема, нейтральный стиль",
+ "format": "short",
+ "fps": 30,
+ "pace": {
+  "hook_shot": 1.6,
+  "median": 2.2,
+  "p25": 1.4,
+  "p75": 3.2
+ },
+ "zoom": {
+  "share": 0.4,
+  "amount": 0.1
+ },
+ "captions": {
+  "font": "Arial Black",
+  "color": "#FFFFFF",
+  "active": "#FFE100",
+  "outline": 7,
+  "upper": true,
+  "karaoke": true,
+  "pop": true,
+  "size": 108,
+  "words": 3
+ },
+ "audio": {
+  "max_pause": 0.3,
+  "under_voice_db": -18,
+  "solo_db": -6
+ },
+ "notes": [
+  "Первый кадр сразу показывает самое интересное, без заставки.",
+  "Каждый план либо двигает мысль, либо удаляется."
+ ]
+}

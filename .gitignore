@@ -1,0 +1,5 @@
+geroi/*/.3d/*
+!geroi/*/.3d/hero.jpg
+geroi/*.log
+renders/
+__pycache__/

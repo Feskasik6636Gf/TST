@@ -1,0 +1,79 @@
+{
+ "format": "16:9",
+ "shots": [
+  "run",
+  "punch",
+  "face"
+ ],
+ "run_sec": 2.1333,
+ "face_sec": 1.4,
+ "emotion": "smirk",
+ "sounds": {},
+ "name": "Блондин",
+ "hero": {
+  "muscle": 0.1,
+  "muscle_macro": 0.4,
+  "weight": 0.3,
+  "height": 0.66,
+  "base_targets": false,
+  "targets": [
+   [
+    "torso/torso-scale-horiz-decr",
+    0.25
+   ],
+   [
+    "head/head-oval",
+    0.4
+   ],
+   [
+    "chin/chin-prominent-incr",
+    0.3
+   ]
+  ],
+  "skin": [
+   "#F4D8C6",
+   "#C49A98"
+  ],
+  "hair": [
+   "#F2DB8E",
+   "#B4934E"
+  ],
+  "brows": "#B4934E",
+  "eyes": "#7468C0",
+  "hair_style": "pomp",
+  "top": "long",
+  "neck_depth": 0.1,
+  "top_low": -0.09,
+  "shirt": [
+   "#F2F2F5",
+   "#B3B6CA"
+  ],
+  "yoke": [
+   "#E3302E",
+   "#8E1C2A"
+  ],
+  "zip": [
+   "#8F92A6",
+   "#5F6278"
+  ],
+  "bottom": "long",
+  "baggy": 0.45,
+  "waist": 0.0,
+  "shorts": [
+   "#2A2C3A",
+   "#12131C"
+  ],
+  "stripe": [
+   "#F2F2F2",
+   "#A8A8B4"
+  ],
+  "shoes": [
+   "#EBC54C",
+   "#9C7A22"
+  ],
+  "sole": [
+   "#C9A23A",
+   "#7E6420"
+  ]
+ }
+}

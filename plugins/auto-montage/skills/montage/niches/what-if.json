@@ -1,0 +1,38 @@
+{
+ "about": "what if и объяснялки под озвучку",
+ "format": "long",
+ "fps": 30,
+ "pace": {
+  "hook_shot": 2.0,
+  "median": 3.2,
+  "p25": 2.2,
+  "p75": 4.6
+ },
+ "zoom": {
+  "share": 0.75,
+  "amount": 0.1
+ },
+ "captions": {
+  "font": "Arial Black",
+  "color": "#FFFFFF",
+  "active": "#FFE100",
+  "outline": 5,
+  "upper": false,
+  "karaoke": true,
+  "pop": true,
+  "size": 78,
+  "words": 5,
+  "max_chars": 34,
+  "y": 0.87
+ },
+ "audio": {
+  "max_pause": 0.35,
+  "under_voice_db": -20,
+  "solo_db": -8
+ },
+ "notes": [
+  "Хук: сам вопрос и первое последствие за 5 секунд.",
+  "Картинка меняется на том слове, которое она показывает.",
+  "Каждый шаг последствий больше прошлого. Главы: по шагам."
+ ]
+}

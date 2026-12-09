@@ -1,0 +1,47 @@
+{
+ "about": "Roblox: истории, обби, приколы",
+ "format": "short",
+ "fps": 30,
+ "pace": {
+  "hook_shot": 1.1,
+  "median": 1.7,
+  "p25": 1.0,
+  "p75": 2.5
+ },
+ "zoom": {
+  "share": 0.5,
+  "amount": 0.16,
+  "kinds": [
+   "snap",
+   "in",
+   "bounce"
+  ]
+ },
+ "captions": {
+  "font": "Arial Black",
+  "color": "#FFFFFF",
+  "active": "#00E5FF",
+  "outline": 7,
+  "upper": true,
+  "karaoke": true,
+  "pop": true,
+  "size": 118,
+  "words": 2
+ },
+ "audio": {
+  "max_pause": 0.18,
+  "under_voice_db": -17,
+  "solo_db": -5
+ },
+ "hook_text": {
+  "on": true,
+  "y": 0.15,
+  "size": 85,
+  "color": "#FFFFFF"
+ },
+ "notes": [
+  "Хук: странное правило или несправедливость в первой фразе.",
+  "Пауз почти нет, реакция персонажа крупно.",
+  "Конец стыкуется с началом, чтобы ролик крутился по кругу."
+ ]
+}

@@ -1,0 +1,13 @@
+/* O.drum — words of a song on a cylinder (drum.js). No CSS transforms or transitions here: drum.js drives every frame. */
+.dr-world { position: absolute; left: 0; top: 0; }
+.dr-word { position: absolute; white-space: nowrap; transform-origin: 0 0; }
+.dr-t { display: inline-block; font-family: var(--sans); font-weight: 800; font-size: 150px; line-height: 1.04; letter-spacing: -.04em; color: #4b5257; }
+.dr-t.xl { font-size: 196px; }
+.dr-t.acc { color: var(--acc, #1f6fd1); }
+.dr-t.dk { color: #0d0f11; }
+.dr-t.box { background: #101214; color: #f4f6f6; padding: 0 26px; }
+.dr-t.neon { color: var(--c, #ff2d46); text-shadow: 0 0 18px var(--c, #ff2d46), 0 0 60px var(--c, #ff2d46); }
+.dr-ch { display: inline-block; transform-origin: 50% 50%; }
+.dr-gl { width: .76em; height: .74em; vertical-align: baseline; margin: 0 .02em; }
+.dr-gl svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.dr-t.neon .dr-gl svg { filter: drop-shadow(0 0 10px var(--c)) drop-shadow(0 0 28px var(--c)); }

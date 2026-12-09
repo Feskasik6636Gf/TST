@@ -1,0 +1,120 @@
+{
+ "format": "16:9",
+ "shots": [
+  "run",
+  "punch",
+  "face"
+ ],
+ "run_sec": 2.1333,
+ "face_sec": 1.4,
+ "emotion": "smirk",
+ "sounds": {},
+ "name": "Рука",
+ "hero": {
+  "muscle": 0.3,
+  "muscle_macro": 0.55,
+  "weight": 0.45,
+  "height": 0.72,
+  "base_targets": false,
+  "race": {
+   "asian": 0.0,
+   "caucasian": 0.0,
+   "african": 1.0
+  },
+  "targets": [
+   [
+    "arms/r-upperarm-scale-horiz-incr",
+    1.0
+   ],
+   [
+    "arms/r-upperarm-scale-depth-incr",
+    1.0
+   ],
+   [
+    "arms/r-upperarm-muscle-incr",
+    1.0
+   ],
+   [
+    "arms/r-upperarm-shoulder-muscle-incr",
+    1.0
+   ],
+   [
+    "arms/r-lowerarm-scale-horiz-incr",
+    0.9
+   ],
+   [
+    "arms/r-lowerarm-scale-depth-incr",
+    0.9
+   ],
+   [
+    "arms/r-lowerarm-muscle-incr",
+    1.0
+   ],
+   [
+    "arms/measure-lowerarm-length-incr",
+    0.5
+   ],
+   [
+    "neck/neck-scale-vert-incr",
+    0.6
+   ],
+   [
+    "head/head-oval",
+    0.5
+   ]
+  ],
+  "skin": [
+   "#7E4E33",
+   "#43261C"
+  ],
+  "hair": [
+   "#7E4E33",
+   "#43261C"
+  ],
+  "brows": "#1E120C",
+  "eyes": "#2A1A12",
+  "hair_style": "bald",
+  "top": "one",
+  "top_low": -0.13,
+  "shirt": [
+   "#EFEEE9",
+   "#AEB0BC"
+  ],
+  "trim": [
+   "#2E8A55",
+   "#1A5434"
+  ],
+  "bottom": "long",
+  "baggy": 0.8,
+  "shorts": [
+   "#2F7D52",
+   "#1A4A33"
+  ],
+  "stripe": [
+   "#7CC497",
+   "#3F7E5E"
+  ],
+  "socks": [
+   "#F2F2EE",
+   "#B4B2C2"
+  ],
+  "sock_h": 0.15,
+  "shoes": [
+   "#F2F2EE",
+   "#A9A6BC"
+  ],
+  "sole": [
+   "#D8D6DE",
+   "#8E8CA0"
+  ],
+  "arm_inflate": {
+   "Right": [
+    0.05,
+    0.04,
+    0.012,
+    0.035
+   ]
+  },
+  "top_over": true
+ }
+}

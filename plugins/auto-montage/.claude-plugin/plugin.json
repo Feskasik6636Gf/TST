@@ -1,0 +1,20 @@
+{
+  "name": "auto-montage",
+  "version": "1.3.0",
+  "description": "Кидаешь ссылку на ролик: Claude разбирает его и делает похожее видео. Внутри монтаж клипов, мультики с плоскими героями в 3D, мускулистый 3D-герой, тёмный и светлый моушн.",
+  "author": {
+    "name": "IFCURL"
+  },
+  "keywords": [
+    "video",
+    "editing",
+    "shorts",
+    "youtube",
+    "captions",
+    "montage",
+    "cartoon",
+    "3d",
+    "blender",
+    "motion"
+  ]
+}

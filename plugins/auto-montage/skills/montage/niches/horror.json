@@ -1,0 +1,61 @@
+{
+ "about": "хоррор-истории, в том числе из картинок под озвучку",
+ "format": "long",
+ "fps": 30,
+ "pace": {
+  "hook_shot": 3.0,
+  "median": 5.0,
+  "p25": 3.5,
+  "p75": 7.5
+ },
+ "zoom": {
+  "share": 0.85,
+  "amount": 0.09,
+  "kinds": [
+   "in",
+   "in",
+   "out"
+  ]
+ },
+ "captions": {
+  "font": "Arial Black",
+  "color": "#FFFFFF",
+  "active": "#FF4040",
+  "outline": 4,
+  "upper": false,
+  "karaoke": false,
+  "pop": false,
+  "size": 74,
+  "words": 7,
+  "max_chars": 42,
+  "y": 0.88
+ },
+ "audio": {
+  "max_pause": 0.6,
+  "under_voice_db": -20,
+  "solo_db": -9
+ },
+ "grade_strength": 0.7,
+ "color": {
+  "y": 62,
+  "y_std": 44,
+  "cb": 3,
+  "cb_std": 7,
+  "cr": -2,
+  "cr_std": 7
+ },
+ "look": {
+  "vignette": 0.6,
+  "grain": 5
+ },
+ "transition": {
+  "type": "dip",
+  "every": 8
+ },
+ "notes": [
+  "Хук: самая страшная фраза истории, потом начало.",
+  "Паузы перед страшным местом не вырезай: вставь gap 0.5-1.0 у следующего куска voice и столько же добавь плану.",
+  "Медленные наезды, переход dip между сценами.",
+  "Не показывай угрозу раньше, чем о ней сказал голос."
+ ]
+}

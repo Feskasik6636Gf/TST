@@ -1,0 +1,85 @@
+{
+ "format": "16:9",
+ "shots": [
+  "run",
+  "punch",
+  "face"
+ ],
+ "run_sec": 2.1333,
+ "face_sec": 1.4,
+ "emotion": "smirk",
+ "sounds": {},
+ "name": "Силач",
+ "hero": {
+  "muscle": 1.0,
+  "weight": 0.78,
+  "height": 0.6,
+  "skin": [
+   "#F2C29B",
+   "#C98A6A"
+  ],
+  "hair": [
+   "#C9542F",
+   "#7A2A1E"
+  ],
+  "beard": [
+   "#B9482A",
+   "#6E2A1E"
+  ],
+  "brows": "#7A2A1E",
+  "eyes": "#5A3A2A",
+  "hair_style": "flat",
+  "flat_h": 0.035,
+  "hair_low": 0.01,
+  "top": "tank",
+  "neck_depth": 0.14,
+  "shirt": [
+   "#2F58CC",
+   "#1C2F7A"
+  ],
+  "bottom": "shorts",
+  "cut_shift": -0.09,
+  "baggy": 1.4,
+  "shorts": [
+   "#2F58CC",
+   "#1C2F7A"
+  ],
+  "hem": [
+   "#F4F0E6",
+   "#B8B4C4"
+  ],
+  "stripe": [
+   "#F4F0E6",
+   "#B8B4C4"
+  ],
+  "belt": [
+   "#7A4A2E",
+   "#45281C"
+  ],
+  "buckle": [
+   "#EEF0F2",
+   "#8C93A8"
+  ],
+  "bands": [
+   "#F2C230",
+   "#A87A1C"
+  ],
+  "gloves": [
+   "#F6F4F0",
+   "#BDB8C8"
+  ],
+  "socks": [
+   "#F6F4F0",
+   "#BDB8C8"
+  ],
+  "sock_h": 0.09,
+  "shoes": [
+   "#F4F4F0",
+   "#A9A6BC"
+  ],
+  "sole": [
+   "#3F63C8",
+   "#22357A"
+  ]
+ }
+}

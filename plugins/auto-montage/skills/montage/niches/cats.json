@@ -1,0 +1,50 @@
+{
+ "about": "котики и другие животные",
+ "format": "short",
+ "fps": 30,
+ "pace": {
+  "hook_shot": 1.2,
+  "median": 1.8,
+  "p25": 1.1,
+  "p75": 2.6
+ },
+ "zoom": {
+  "share": 0.5,
+  "amount": 0.14,
+  "kinds": [
+   "in",
+   "snap",
+   "out"
+  ]
+ },
+ "captions": {
+  "font": "Arial Black",
+  "color": "#FFFFFF",
+  "active": "#FF8AD8",
+  "outline": 7,
+  "upper": true,
+  "karaoke": true,
+  "pop": true,
+  "size": 113,
+  "words": 2
+ },
+ "audio": {
+  "max_pause": 0.25,
+  "under_voice_db": -17,
+  "solo_db": -5,
+  "on_beat": true
+ },
+ "hook_text": {
+  "on": true,
+  "y": 0.17,
+  "size": 83,
+  "color": "#111111",
+  "box": "#FFFFFF"
+ },
+ "notes": [
+  "Хук: самый смешной момент первым, за секунду до развязки, развязка позже.",
+  "Зум на морду в момент реакции: zoom snap, focus ставь на глаза.",
+  "Родной звук клипа (мяу, падение) важнее музыки: таким планам gain 0.",
+  "Не режь действие до того, как оно закончилось."
+ ]
+}

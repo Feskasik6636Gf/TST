@@ -1,0 +1,110 @@
+{
+ "format": "16:9",
+ "shots": [
+  "run",
+  "punch",
+  "face"
+ ],
+ "run_sec": 2.1333,
+ "face_sec": 1.4,
+ "emotion": "smirk",
+ "sounds": {},
+ "name": "Длинный",
+ "hero": {
+  "muscle": 0.0,
+  "muscle_macro": 0.2,
+  "weight": 0.0,
+  "height": 0.95,
+  "proportions": 0.7,
+  "base_targets": false,
+  "race": {
+   "asian": 0.7,
+   "caucasian": 0.3,
+   "african": 0.0
+  },
+  "targets": [
+   [
+    "arms/measure-lowerarm-length-incr",
+    1.0
+   ],
+   [
+    "arms/measure-upperarm-length-incr",
+    0.8
+   ],
+   [
+    "neck/neck-scale-vert-incr",
+    0.7
+   ],
+   [
+    "torso/torso-scale-horiz-decr",
+    0.5
+   ],
+   [
+    "torso/torso-scale-depth-decr",
+    0.4
+   ],
+   [
+    "legs/l-lowerleg-scale-horiz-decr",
+    0.4
+   ],
+   [
+    "legs/r-lowerleg-scale-horiz-decr",
+    0.4
+   ],
+   [
+    "arms/l-upperarm-scale-horiz-decr",
+    0.4
+   ],
+   [
+    "arms/r-upperarm-scale-horiz-decr",
+    0.4
+   ],
+   [
+    "head/head-scale-vert-incr",
+    0.3
+   ],
+   [
+    "head/head-oval",
+    0.6
+   ]
+  ],
+  "skin": [
+   "#EBD6C6",
+   "#A99498"
+  ],
+  "hair": [
+   "#2C2C36",
+   "#0F0F18"
+  ],
+  "brows": "#1A1A22",
+  "eyes": "#3A3030",
+  "hair_style": "long",
+  "hair_len": 0.27,
+  "top": "tank",
+  "neck_depth": 0.15,
+  "top_low": -0.02,
+  "shirt": [
+   "#80D2BC",
+   "#3E8A88"
+  ],
+  "trim": [
+   "#EEF6F2",
+   "#A8C4C0"
+  ],
+  "bottom": "capri",
+  "baggy": 2.6,
+  "waist": 0.02,
+  "shorts": [
+   "#3B4260",
+   "#1E2236"
+  ],
+  "shoes": [
+   "#323A52",
+   "#171B2A"
+  ],
+  "sole": [
+   "#C9C4B8",
+   "#8A8680"
+  ]
+ }
+}
