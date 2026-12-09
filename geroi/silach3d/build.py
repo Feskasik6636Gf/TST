@@ -311,11 +311,11 @@ for s in S:
 def hairline(p):
     side = smooth01((abs(p.x) - .068) / .02) * smooth01((p.y + .075) / .03)
     back = smooth01((p.y - .02) / .05)
-    return p.z - (1.795 - .095 * side - .05 * back)
+    return min(p.z - (1.795 - .095 * side - .05 * back), 1.83 - p.z)       # короткие виски и затылок под блоком
 
 
-HAIR.append(shell(HEAD, "HairCap", hairline, lambda p: .009, M["hair"], solid=.008))
-top = box("FlatTop", (0, .022, 1.852), (.206, .218, .11), M["hair"], .03)
+HAIR.append(shell(HEAD, "HairCap", hairline, lambda p: .006, M["hair"], solid=.006))
+top = box("FlatTop", (0, .016, 1.848), (.204, .214, .118), M["hair"], .032)       # от линии роста волос, стенки вертикальные
 HAIR.append(top)
 fy = min(v.co.y for v in BODY.data.vertices if abs(v.co.x) < .02 and abs(v.co.z - 1.065) < .01)
 bk = bpy.data.meshes.new("Buckle"); bm = bmesh.new()
@@ -342,6 +342,10 @@ for s in S:
             f.material_index = 1
     bm.to_mesh(o.data); bm.free()
     SHOES[s] = o
+
+# одежда и шапка волос почти касаются тела: линии пересечения с телом им не нужны, только свой контур
+for o in CLOTH + [BUCK, HAIR[0]]:
+    o.lineart.usage = "NO_INTERSECTION"
 
 # ---------------------------------------------------------------- контуры: Line Art по всей коллекции
 gp = bpy.data.grease_pencils.new("Ink")
