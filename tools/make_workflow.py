@@ -57,7 +57,7 @@ y += """    steps:
           rc=$?; n=$(ls dbg/out | wc -l)
           echo "blender rc=$rc frames=$n"
           if [ "$rc" != "0" ] || [ "$n" = "0" ]; then
-            MSG=$(grep -v -E "INFO|WARNING" /tmp/render.log | tail -25 | cut -c1-220 | sed ':a;N;$!ba;s/\n/%0A/g')
+            MSG=$(grep -v -E "INFO|WARNING" /tmp/render.log | tail -25 | cut -c1-220 | sed ':a;N;$!ba;s/\\n/%0A/g')
             echo "::error title=render failed rc=$rc frames=$n::$MSG"; exit 1
           fi
       - name: Encode chunk
