@@ -61,7 +61,7 @@ def flat(name, col):
 M = dict(
     skin=toon("Skin", "#C99A76", "#8C604C"), hair=toon("Hair", "#8E3E26", "#5A2216"), beard=toon("Beard", "#6A2A1A", "#461811"),
     brow=toon("Brow", "#8E3A22", "#5E2318"), white=flat("EyeWhite", "#F7F3EE"), iris=flat("Iris", "#5D7FA6"), pupil=flat("Pupil", "#1A1020"),
-    chalk=toon("Chalk", "#E6DCDC", "#ADA0A6"), ink=flat("InkLine", "#4A2A20"),
+    chalk=toon("Chalk", "#E6DCDC", "#ADA0A6"), ink=flat("InkLine", "#4A2A20"), rim=flat("NeckRim", "#E3BC98"),
     mouth=flat("Mouth", "#4A1418"), teeth=flat("Teeth", "#F6F1E6"),
     tank=toon("Tank", "#2B4FB8", "#1A2A6E"), shorts=toon("Shorts", "#2F5FD0", "#1B2F80"), hem=toon("Hem", "#F4F1EA", "#B8B3C6"),
     belt=toon("Belt", "#80502F", "#45281C"), buckle=toon("Buckle", "#EEF1F4", "#8C93A8"), band=toon("Band", "#F3C431", "#A87A1C"),
@@ -143,7 +143,7 @@ def body(mb):
         blob(mb, (s * .135, 0, .09), (.045, .05, .06))                # лодыжка
 
 
-BODY = sculpt("Body", body, mat=M["skin"], voxel=.0045)
+BODY = sculpt("Body", body, mat=M["skin"], voxel=.0045, smooth=30)
 
 # ---------------------------------------------------------------- руки: отдельные детали, заходят в плечо
 J = {s: Vector((s * .30, 0, 1.53)) for s in S}
@@ -159,7 +159,7 @@ for s in S:
         limb(mb, e, w, .072, .066)                                               # предплечье
         blob(mb, e.lerp(w, .25), (.077, .072, .09), w - e)                       # мощное у локтя
         blob(mb, w, (.05, .042, .035))
-    ARMS[s] = sculpt("Arm" + ("L" if s > 0 else "R"), arm, smooth=14, mat=M["skin"], voxel=.004)
+    ARMS[s] = sculpt("Arm" + ("L" if s > 0 else "R"), arm, smooth=40, mat=M["skin"], voxel=.004)
 
 DELTS = {s: None for s in S}                                                     # дельта теперь часть руки
 
@@ -167,13 +167,22 @@ DELTS = {s: None for s in S}                                                    
 HANDS = {}
 for s in S:
     def hand(mb, s=s):
-        w = W[s]; c = w + Vector((s * .008, -.01, -.09))
-        blob(mb, w + Vector((0, 0, -.025)), (.048, .04, .04))                  # запястье в обмотке
-        blob(mb, c, (.068, .05, .08))                                          # ладонь-кулак, крупный
-        for i in range(4):                                                     # костяшки и пальцы
-            blob(mb, c + Vector((s * (.036 - i * .024), -.04, -.05 + .007 * abs(i - 1.5))), (.019, .026, .026))
-        blob(mb, c + Vector((-s * .045, -.03, .005)), (.02, .022, .042), (s * .2, -.6, -1))  # большой палец
+        w = W[s]; c = w + Vector((s * .008, -.005, -.09))
+        blob(mb, w + Vector((0, 0, -.025)), (.048, .04, .04))                  # запястье
+        blob(mb, c, (.064, .046, .078))                                        # ладонь-кулак
     HANDS[s] = sculpt("Hand" + ("L" if s > 0 else "R"), hand, res=.006, mat=M["chalk"])
+    c = W[s] + Vector((s * .008, -.005, -.09))
+    for i in range(4):                                                         # 4 согнутых пальца спереди
+        fx = s * (.039 - i * .026)
+        def finger(mb, fx=fx, i=i):
+            top = c + Vector((fx, -.04, .02 - .006 * abs(i - 1.5)))
+            bot = c + Vector((fx, -.03, -.06 + .006 * abs(i - 1.5)))
+            limb(mb, top, bot, .0135, .016)
+            blob(mb, bot + Vector((0, .012, -.004)), (.0135, .018, .014))      # костяшка снизу
+        sculpt("F%d_%d" % (s, i), finger, res=.003, smooth=3, mat=M["chalk"])
+    def thumb(mb):
+        limb(mb, c + Vector((-s * .05, -.01, .03)), c + Vector((-s * .03, -.05, -.005)), .016, .017)
+    sculpt("F%d_t" % s, thumb, res=.003, smooth=3, mat=M["chalk"])
 
 def sph(name, c, r, mat, parent_col=CHAR, seg=24):
     bm = bmesh.new(); bmesh.ops.create_uvsphere(bm, u_segments=seg, v_segments=seg // 2 + 2, radius=1)
@@ -259,8 +268,8 @@ def smooth01(x):
 
 def tank_f(p):
     x = abs(p.x)
-    neck = (1.36 + .12 * (x / .10) ** 2.6) if p.y < 0 else (1.52 + 5 * x * x)               # глубокий широкий U-вырез
-    inner = max(neck - p.z, x - .10)                                         # ниже выреза или уже на лямке
+    neck = (1.37 + .25 * (1 - max(0, 1 - (x / .116) ** 3) ** (1 / 3))) if p.y < 0 else (1.52 + 5 * x * x)               # глубокий широкий U-вырез
+    inner = max(neck - p.z, x - .112)                                         # ниже выреза или уже на лямке
     arm = .16 + .19 * max(0, 1.66 - p.z) - x                                  # пройма: косо от лямки к подмышке
     return min(p.z - 1.035, inner, max(arm, 1.26 - p.z))
 
@@ -360,7 +369,12 @@ def hair_f(p):
 
 def beard_f(p):
     x = abs(p.x)
-    top = 1.768 if x < .045 else 1.755 + .55 * (x - .045)               # усы под носом, край по щеке к уху
+    if x < .035:
+        top = 1.768                                                  # усы под носом
+    elif x < .068:
+        top = 1.768 - .036 * smooth01((x - .035) / .033)              # концы усов вниз к уголкам рта
+    else:
+        top = 1.732 + .062 * smooth01((x - .068) / .04)               # край бороды по щеке вверх к уху
     sw = smooth01((p.y + .065) / .04); top = top * (1 - sw) + 1.84 * sw  # бакенбарды до волос
     return min(top - p.z, .02 - p.y)
 
@@ -423,7 +437,7 @@ def seg_f(p, a, b, w):
 
 LINES = []
 for s in S:
-    LINES += [((s * .03, 1.535), (s * .165, 1.553), .0028),             # ключицы
+    LINES += [((s * .03, 1.505), (s * .16, 1.522), .0028),             # ключицы
               ((s * .088, 1.70), (s * .025, 1.56), .0024)]             # кивательные мышцы — буква V
 LINES.append(((0, 1.30), (0, 1.43), .0026))                               # грудина
 for a_, b_, w_ in LINES:
@@ -504,7 +518,7 @@ if POSE == "walk":
             continue
         side = None
         for s_ in S:
-            if o in (ARMS[s_], HANDS[s_], DELTS[s_]) or o.name in ("Band" + str(s_), "Chalk" + str(s_)):
+            if o in (ARMS[s_], HANDS[s_], DELTS[s_]) or o.name in ("Band" + str(s_), "Chalk" + str(s_)) or o.name.startswith("F%d_" % s_):
                 side = s_
         mw, mi = o.matrix_world, o.matrix_world.inverted()
         for v in o.data.vertices:
@@ -516,6 +530,10 @@ if POSE == "walk":
 # одежда и шапка волос почти касаются тела: линии пересечения с телом им не нужны, только свой контур
 for o in CLOTH + [BUCK]:
     o.lineart.usage = "NO_INTERSECTION"
+
+for o in CHAR.objects:
+    if o.type == "MESH":
+        o.visible_shadow = o.name in ("Head", "Nose")
 
 # ---------------------------------------------------------------- контуры: Line Art по всей коллекции
 gp = bpy.data.grease_pencils.new("Ink")
