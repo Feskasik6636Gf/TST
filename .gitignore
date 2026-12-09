@@ -3,3 +3,6 @@ geroi/*/.3d/*
 geroi/*.log
 renders/
 __pycache__/
+geroi/silach3d/out/*.blend*
+geroi/silach3d/*.log
+geroi/scratch/
