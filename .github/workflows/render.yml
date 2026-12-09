@@ -15,7 +15,9 @@ jobs:
       - name: Install Blender
         run: sudo apt-get update -qq && sudo apt-get install -y -qq blender xvfb
       - name: Render
-        run: xvfb-run -a blender -b -P characters/build_chars.py
+        run: |
+          xvfb-run -a blender -b -P characters/build_chars.py
+          test -f characters/out/lineup_3d_v1.png
       - uses: actions/upload-artifact@v4
         with:
           name: lineup_3d

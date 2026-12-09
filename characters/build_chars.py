@@ -183,8 +183,11 @@ w = bpy.data.worlds.new("w"); w.use_nodes = True; w.node_tree.nodes["Background"
 w.node_tree.nodes["Background"].inputs[1].default_value = 0.9; sc.world = w
 bpy.ops.object.camera_add(location=(0, -10, 1.0), rotation=(math.radians(90), 0, 0)); cam = bpy.context.object
 cam.data.lens = 50; sc.camera = cam
-sc.render.engine = "BLENDER_EEVEE"; sc.eevee.taa_render_samples = int(os.environ.get("SAMPLES", 48))
-sc.eevee.use_soft_shadows = True
+for eng in ("BLENDER_EEVEE_NEXT", "BLENDER_EEVEE"):
+    try: sc.render.engine = eng; break
+    except TypeError: pass
+sc.eevee.taa_render_samples = int(os.environ.get("SAMPLES", 48))
+if hasattr(sc.eevee, "use_soft_shadows"): sc.eevee.use_soft_shadows = True
 sc.render.resolution_x = int(os.environ.get("RES_X", 1920)); sc.render.resolution_y = int(os.environ.get("RES_Y", 1080))
 sc.view_settings.view_transform = "Standard"
 sc.render.filepath = os.path.join(OUT, "lineup_3d_v1.png")
