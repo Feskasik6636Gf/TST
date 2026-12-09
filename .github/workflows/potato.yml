@@ -41,7 +41,7 @@ jobs:
         continue-on-error: true
         run: |
           git clone --depth 1 https://github.com/Beerwerd/ricks-clips-checker /tmp/chk
-          pip install -q numpy opencv-python-headless pillow soundfile scipy
+          pip install -q -r /tmp/chk/requirements.txt opencv-python-headless soundfile
           python3 /tmp/chk/scripts/measure.py out.mp4 --out gauge
           python3 /tmp/chk/scripts/compare.py gauge | tee gauge/report_stdout.txt
       - uses: actions/upload-artifact@v4
