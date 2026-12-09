@@ -203,14 +203,14 @@ for s in S:
     FACE.append(sph("Eye" + str(s), (s * .038, -.098, 1.737), (.018, .014, .015), M["white"]))
     FACE.append(sph("Iris" + str(s), (s * .036, -.111, 1.736), (.0085, .003, .0095), M["iris"]))
     FACE.append(sph("Lid" + str(s), (s * .038, -.1, 1.746), (.022, .018, .011), M["skin"]))             # тяжёлое верхнее веко
-    FACE.append(box("Brow" + str(s), (s * .042, -.12, 1.765), (.046, .014, .013), M["brow"], .005, (0, -s * 8, 0)))
+    FACE.append(sph("Brow" + str(s), (s * .042, -.117, 1.766), (.03, .009, .0095), M["brow"]))
+    FACE[-1].rotation_euler = (0, math.radians(-s * 9), math.radians(s * 12))
 FACE.append(sph("Mouth", (0, -.124, 1.658), (.03, .008, .010), M["mouth"]))
 FACE.append(sph("Teeth", (0, -.128, 1.662), (.022, .004, .0045), M["teeth"]))
 
 # борода с усами
 def beard(mb):
-    blob(mb, (0, -.095, 1.623), (.066, .046, .05))
-    blob(mb, (0, -.06, 1.612), (.075, .06, .04))
+    blob(mb, (0, -.095, 1.632), (.064, .044, .044))
     for s in S:
         blob(mb, (s * .066, -.05, 1.65), (.036, .062, .056))
         blob(mb, (s * .072, -.075, 1.68), (.03, .038, .032))
@@ -228,6 +228,7 @@ HAIR = []          # см. ниже, после функции shell
 # ---------------------------------------------------------------- одежда: копии поверхности тела, отдельные меши
 def iso_cut(bm, f):
     """Разрезать меш по линии f=0 (ровный край вместо лесенки из граней)."""
+    bmesh.ops.triangulate(bm, faces=bm.faces[:])
     val = {v: f(v.co) for v in bm.verts}
     newv = set()
     for e in [e for e in bm.edges if val[e.verts[0]] * val[e.verts[1]] < 0]:     # близкие точки: просто на линию
@@ -314,7 +315,7 @@ def hairline(p):
 
 
 HAIR.append(shell(HEAD, "HairCap", hairline, lambda p: .009, M["hair"], solid=.008))
-top = box("FlatTop", (0, .014, 1.857), (.222, .238, .125), M["hair"], .022)
+top = box("FlatTop", (0, .022, 1.852), (.206, .218, .11), M["hair"], .03)
 HAIR.append(top)
 fy = min(v.co.y for v in BODY.data.vertices if abs(v.co.x) < .02 and abs(v.co.z - 1.065) < .01)
 bk = bpy.data.meshes.new("Buckle"); bm = bmesh.new()
@@ -352,7 +353,7 @@ lay = gp.layers.new("Lines")
 la = INK.modifiers.new("LineArt", "LINEART")
 la.source_type = "COLLECTION"; la.source_collection = CHAR
 la.target_layer = lay.name; la.target_material = im
-la.use_contour = True; la.use_intersection = True; la.use_crease = True; la.use_material = True
+la.use_contour = True; la.use_intersection = True; la.use_crease = False; la.use_material = True
 la.use_edge_overlap = False; la.use_loose = False
 la.crease_threshold = math.radians(120)
 la.radius = .0028
@@ -383,16 +384,16 @@ bpy.ops.wm.save_as_mainfile(filepath=os.path.join(OUT, "silach.blend"))
 def shot(name, loc, at, lens, res=(900, 1200), rad=None):
     cam.location = loc; cam.data.lens = lens
     cam.rotation_euler = (Vector(at) - Vector(loc)).to_track_quat("-Z", "Y").to_euler()
-    la.radius = rad or .0028
+    la.radius = rad or (Vector(loc) - Vector(at)).length * .0024
     sc.render.resolution_x, sc.render.resolution_y = res; sc.render.resolution_percentage = pct
     sc.render.filepath = os.path.join(OUT, name)
     bpy.ops.render.render(write_still=True)
     print("SHOT", name)
 
 
-shot("v1_front34.png", (1.5, -4.6, 1.15), (0, 0, 1.0), 50, rad=.0055)
-shot("v2_back.png", (-1.4, 4.6, 1.2), (0, 0, 1.0), 50, rad=.0055)
-shot("v3_side.png", (4.8, -.3, 1.1), (0, 0, 1.0), 50, rad=.0055)
-shot("v4_face34.png", (.45, -1.05, 1.74), (0, -.02, 1.70), 60, rad=.0012)
-shot("v5_face.png", (0, -1.15, 1.72), (0, 0, 1.71), 60, rad=.0012)
-shot("v6_torso.png", (.9, -2.1, 1.4), (.05, 0, 1.3), 50, rad=.0028)
+shot("v1_front34.png", (1.5, -4.6, 1.15), (0, 0, 1.0), 50)
+shot("v2_back.png", (-1.4, 4.6, 1.2), (0, 0, 1.0), 50)
+shot("v3_side.png", (4.8, -.3, 1.1), (0, 0, 1.0), 50)
+shot("v4_face34.png", (.45, -1.05, 1.74), (0, -.02, 1.70), 60)
+shot("v5_face.png", (0, -1.15, 1.72), (0, 0, 1.71), 60)
+shot("v6_torso.png", (.9, -2.1, 1.4), (.05, 0, 1.3), 50)
