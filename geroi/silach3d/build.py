@@ -130,8 +130,8 @@ BODY = sculpt("Body", body, mat=M["skin"])
 
 # ---------------------------------------------------------------- руки: отдельные детали, заходят в плечо
 J = {s: Vector((s * .255, 0, 1.47)) for s in S}
-E = {s: Vector((s * .315, .03, 1.16)) for s in S}
-W = {s: Vector((s * .335, -.01, .93)) for s in S}
+E = {s: Vector((s * .32, .03, 1.13)) for s in S}
+W = {s: Vector((s * .34, -.01, .87)) for s in S}
 ARMS = {}
 for s in S:
     def arm(mb, s=s):
@@ -203,7 +203,7 @@ for s in S:
     FACE.append(sph("Eye" + str(s), (s * .038, -.098, 1.737), (.018, .014, .015), M["white"]))
     FACE.append(sph("Iris" + str(s), (s * .036, -.111, 1.736), (.0085, .003, .0095), M["iris"]))
     FACE.append(sph("Lid" + str(s), (s * .038, -.1, 1.746), (.022, .018, .011), M["skin"]))             # тяжёлое верхнее веко
-    FACE.append(box("Brow" + str(s), (s * .041, -.113, 1.761), (.042, .012, .011), M["brow"], .004, (0, -s * 8, 0)))
+    FACE.append(box("Brow" + str(s), (s * .042, -.12, 1.765), (.046, .014, .013), M["brow"], .005, (0, -s * 8, 0)))
 FACE.append(sph("Mouth", (0, -.124, 1.658), (.03, .008, .010), M["mouth"]))
 FACE.append(sph("Teeth", (0, -.128, 1.662), (.022, .004, .0045), M["teeth"]))
 
@@ -215,38 +215,56 @@ def beard(mb):
         blob(mb, (s * .066, -.05, 1.65), (.036, .062, .056))
         blob(mb, (s * .072, -.075, 1.68), (.03, .038, .032))
         blob(mb, (s * .094, -.012, 1.705), (.016, .032, .042))
-        blob(mb, (s * .025, -.123, 1.674), (.033, .012, .011), (s, -.2, -.35))
+        blob(mb, (s * .024, -.124, 1.677), (.031, .013, .011))
     blob(mb, (0, -.127, 1.655), (.032, .02, .016), neg=True, stiff=1.5)                   # место для рта
 
 
 BEARD = sculpt("Beard", beard, res=.005, smooth=4, mat=M["beard"])
 
 # рыжая площадка: короб со скруглёнными рёбрами + виски
-HAIR = [box("FlatTop", (0, .012, 1.857), (.218, .238, .132), M["hair"], .02),
-        box("TempleL", (.097, .012, 1.765), (.026, .19, .07), M["hair"], .01),
-        box("TempleR", (-.097, .012, 1.765), (.026, .19, .07), M["hair"], .01)]
+HAIR = []          # см. ниже, после функции shell
 
 
 # ---------------------------------------------------------------- одежда: копии поверхности тела, отдельные меши
-def shell(src, name, keep, push, mat, matfn=None, solid=.006):
-    """Копия граней src, где keep(центр, нормаль); сдвиг наружу push(точка) м; толщина solid."""
+def iso_cut(bm, f):
+    """Разрезать меш по линии f=0 (ровный край вместо лесенки из граней)."""
+    val = {v: f(v.co) for v in bm.verts}
+    newv = set()
+    for e in [e for e in bm.edges if val[e.verts[0]] * val[e.verts[1]] < 0]:
+        a_, b_ = e.verts
+        t = val[a_] / (val[a_] - val[b_])
+        ne, nv = bmesh.utils.edge_split(e, a_, t)
+        val[nv] = 0.0; newv.add(nv)
+    for fc in list(bm.faces):
+        vs = [v for v in fc.verts if v in newv]
+        if len(vs) == 2 and not any(e.other_vert(vs[0]) is vs[1] for e in vs[0].link_edges):
+            try:
+                bmesh.utils.face_split(fc, vs[0], vs[1])
+            except Exception:
+                pass
+
+
+def shell(src, name, keep, push, mat, regions=(), solid=.006):
+    """Отдельный меш одежды: часть поверхности src, где keep(p) > 0; сдвиг наружу push(p) м; толщина solid.
+    regions: [(поле, материал)] — части с другим материалом, тоже с ровным краем."""
     me = src.data.copy(); me.name = name
     bm = bmesh.new(); bm.from_mesh(me)
-    bm.normal_update()
-    bmesh.ops.delete(bm, geom=[f for f in bm.faces if not keep(f.calc_center_median(), f.normal)], context="FACES")
+    iso_cut(bm, keep)
+    bmesh.ops.delete(bm, geom=[f for f in bm.faces if keep(f.calc_center_median()) < 0], context="FACES")
     bmesh.ops.delete(bm, geom=[v for v in bm.verts if not v.link_faces], context="VERTS")
+    me.materials.clear(); me.materials.append(mat)
+    for fld, key in regions:
+        iso_cut(bm, fld)
+        me.materials.append(M[key]); idx = len(me.materials) - 1
+        for f in bm.faces:
+            if fld(f.calc_center_median()) > 0:
+                f.material_index = idx
+    bm.normal_update()
     for v in bm.verts:
         v.co += v.normal * push(v.co)
-    me.materials.clear(); me.materials.append(mat)
-    if matfn:
-        extra = {}
-        for f in bm.faces:
-            k = matfn(f.calc_center_median(), f.normal)
-            if k:
-                if k not in extra:
-                    me.materials.append(M[k]); extra[k] = len(me.materials) - 1
-                f.material_index = extra[k]
     bm.to_mesh(me); bm.free()
+    for p in me.polygons:
+        p.use_smooth = True
     o = bpy.data.objects.new(name, me); CHAR.objects.link(o)
     if solid:
         so = o.modifiers.new("Sol", "SOLIDIFY"); so.thickness = solid; so.offset = 1; so.use_even_offset = True
@@ -258,29 +276,41 @@ def smooth01(x):
     x = max(0, min(1, x)); return x * x * (3 - 2 * x)
 
 
-def tank_keep(p, n):
+def tank_f(p):
     x = abs(p.x)
-    if p.z < 1.035:
-        return False
-    front = p.y < 0
-    neck = (1.405 + 6.5 * x * x) if front else (1.49 + 4 * x * x)
-    strap = abs(x - .118) < .022
-    if p.z > neck and not strap:
-        return False
-    return x < .172 or p.z < 1.27
+    neck = (1.405 + 6.5 * x * x) if p.y < 0 else (1.49 + 4 * x * x)
+    return min(p.z - 1.035, max(neck - p.z, .022 - abs(x - .118)), max(.172 - x, 1.27 - p.z))
 
 
+SIDE = lambda p: 1 if p.x > 0 else -1
 CLOTH = [
-    shell(BODY, "Tank", tank_keep, lambda p: .007, M["tank"]),
-    shell(BODY, "Shorts", lambda p, n: .655 < p.z < 1.045, lambda p: .012 + .03 * smooth01((.80 - p.z) / .15), M["shorts"],
-          lambda p, n: "hem" if p.z < .685 else ("hem" if n.x * (1 if p.x > 0 else -1) > .86 and p.z < .98 else None)),
-    shell(BODY, "Belt", lambda p, n: 1.012 < p.z < 1.118, lambda p: .026, M["belt"], solid=.012),
-    shell(BODY, "SockL", lambda p, n: p.z < .165 and p.x > 0, lambda p: .006, M["sock"]),
-    shell(BODY, "SockR", lambda p, n: p.z < .165 and p.x < 0, lambda p: .006, M["sock"]),
+    shell(BODY, "Tank", tank_f, lambda p: .007, M["tank"]),
+    shell(BODY, "Shorts", lambda p: min(p.z - .60, 1.045 - p.z), lambda p: .012 + .02 * smooth01((.78 - p.z) / .16), M["shorts"],
+          [(lambda p: .635 - p.z, "hem")]),
+    shell(BODY, "Belt", lambda p: min(p.z - 1.012, 1.118 - p.z), lambda p: .026, M["belt"], solid=.012),
+    shell(BODY, "SockL", lambda p: min(.165 - p.z, p.x), lambda p: .006, M["sock"]),
+    shell(BODY, "SockR", lambda p: min(.165 - p.z, -p.x), lambda p: .006, M["sock"]),
 ]
+# белая полоса по боку шорт
+for sd in S:
+    CLOTH.append(shell(BODY, "Stripe" + str(sd), lambda p, sd=sd: min(p.z - .64, .975 - p.z, .016 - abs(p.y - .0), sd * p.x - .05),
+                       lambda p: .012 + .02 * smooth01((.78 - p.z) / .16) + .0015, M["hem"], solid=.0065))
 for s in S:
     w = W[s]; d = (E[s] - W[s]).normalized()
-    CLOTH.append(shell(ARMS[s], "Band" + str(s), lambda p, n, w=w, d=d: .012 < (p - w).dot(d) < .062, lambda p: .011, M["band"]))
+    CLOTH.append(shell(ARMS[s], "Band" + str(s), lambda p, w=w, d=d: min((p - w).dot(d) - .012, .062 - (p - w).dot(d)), lambda p: .011, M["band"]))
+def hairline(p):
+    side = smooth01((abs(p.x) - .068) / .02) * smooth01((p.y + .075) / .03)
+    back = smooth01((p.y - .02) / .05)
+    return p.z - (1.795 - .095 * side - .05 * back)
+
+
+HAIR.append(shell(HEAD, "HairCap", hairline, lambda p: .009, M["hair"], solid=.008))
+top = box("FlatTop", (0, .014, 1.855), (.222, .236, .12), M["hair"], .03)
+sub = top.modifiers.new("Sub", "SUBSURF"); sub.levels = sub.render_levels = 1
+apply_all(top)
+for p in top.data.polygons:
+    p.use_smooth = False
+HAIR.append(top)
 fy = min(v.co.y for v in BODY.data.vertices if abs(v.co.x) < .02 and abs(v.co.z - 1.065) < .01)
 bk = bpy.data.meshes.new("Buckle"); bm = bmesh.new()
 bmesh.ops.create_cone(bm, cap_ends=True, segments=28, radius1=.036, radius2=.033, depth=.014)
@@ -355,9 +385,9 @@ def shot(name, loc, at, lens, res=(900, 1200), rad=None):
     print("SHOT", name)
 
 
-shot("v1_front34.png", (1.5, -4.6, 1.15), (0, 0, 1.0), 50)
-shot("v2_back.png", (-1.4, 4.6, 1.2), (0, 0, 1.0), 50)
-shot("v3_side.png", (4.8, -.3, 1.1), (0, 0, 1.0), 50)
+shot("v1_front34.png", (1.5, -4.6, 1.15), (0, 0, 1.0), 50, rad=.0055)
+shot("v2_back.png", (-1.4, 4.6, 1.2), (0, 0, 1.0), 50, rad=.0055)
+shot("v3_side.png", (4.8, -.3, 1.1), (0, 0, 1.0), 50, rad=.0055)
 shot("v4_face34.png", (.45, -1.05, 1.74), (0, -.02, 1.70), 60, rad=.0012)
 shot("v5_face.png", (0, -1.15, 1.72), (0, 0, 1.71), 60, rad=.0012)
-shot("v6_torso.png", (.9, -2.1, 1.4), (.05, 0, 1.3), 50, rad=.0018)
+shot("v6_torso.png", (.9, -2.1, 1.4), (.05, 0, 1.3), 50, rad=.0028)
