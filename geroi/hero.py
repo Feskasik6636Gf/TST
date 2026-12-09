@@ -169,6 +169,7 @@ def layer(col, attr, k, edge=False, lo=0):
 col = b.mix(L, SKIN[1], SKIN[0])
 if H.get("hair_style", "spiky") != "bald":
     col = b.mix(b.attr("sd_hair", 0), col, b.mix(L, HAIR[1], HAIR[0]))
+col = b.mix(b.attr("sd_seam", 0), col, INK)
 for a, k, e in (("sd_beard", "beard", False), ("sd_glove", "gloves", True), ("sd_sock", "socks", True)):
     if k in H:
         col = layer(col, a, k, e)
@@ -264,9 +265,14 @@ TOP_, BOT_ = H.get("top", "tank"), H.get("bottom", "shorts")
 CUT = {"shorts": knee + .17, "knee": knee + .04, "capri": knee - .20, "long": ankle + .025}.get(BOT_, knee + .17) + H.get("cut_shift", 0)
 LOW = hips + H.get("top_low", -.05)
 WAIST = hips + H.get("waist", .05)
-REG = {k: [] for k in ("sd_tank", "sd_short", "sd_hair", "sd_mouth", "sd_beard", "sd_glove", "sd_sock", "sd_trim", "sd_yoke", "sd_zip",
+_t = None
+REG = {k: [] for k in ("sd_seam", "sd_tank", "sd_short", "sd_hair", "sd_mouth", "sd_beard", "sd_glove", "sd_sock", "sd_trim", "sd_yoke", "sd_zip",
                        "sd_hem", "sd_stripe", "sd_belt", "sd_band")}
 hair, push = REG["sd_hair"], []
+PF = Vector((0, yf + .065, mz - .088))            # шов головы: под подбородком -> основание черепа
+PB = Vector((0, yb, headz + .035))
+_t = PB - PF
+NH = Vector((0, -_t.z, _t.y)).normalized()
 OFF = -1.0
 GN = {g.index: g.name for g in h.vertex_groups}
 def armw(v):
@@ -283,6 +289,11 @@ for v in me.vertices:
     front = y < P("Neck").y
     nk = (neck - H.get("neck_depth", .125) + 1.15 * x if front else neck - .06 + .55 * x) - z
     hole = lerp(.30, .145, (z - (sh.z - .20)) / .15) - x
+    # швы: рука вставлена в плечо, голова сидит на шее
+    S0 = Vector((sg * SHL.x, SHL.y, SHL.z)) + Vector((-sg * H.get("seam_in", .03), 0, .02))
+    sa = (.0034 - abs((v.co - S0).dot(dr))) if (v.co - S0).length < .2 else OFF
+    sh_ = (.0034 - abs((v.co - PF).dot(NH))) if x < .095 and z > neck - .03 and z < ez else OFF
+    REG["sd_seam"].append(max(sa, sh_))
     # верх
     if TOP_ == "tank":
         a = OFF if isarm else min(hole, nk, z - LOW)
