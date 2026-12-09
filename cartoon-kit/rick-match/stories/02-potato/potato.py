@@ -46,12 +46,17 @@ def gz(x, y):
         z += 0.085 * (0.5 + 0.5 * math.sin(x * 2.5)) * smooth(5.5, 7.5, y) * smooth(31, 29, y) * smooth(17, 15, abs(x))
     return z
 
+def moon_plain(az, el, dist=650.0, R=22.0):
+    d = Vector((math.cos(math.radians(el)) * math.cos(math.radians(az)), math.cos(math.radians(el)) * math.sin(math.radians(az)), math.sin(math.radians(el))))
+    bpy.ops.mesh.primitive_uv_sphere_add(radius=R, segments=48, ring_count=24, location=Vector((0, 10, 1.5)) + d * dist); o = bpy.context.active_object
+    o.data.materials.append(S.flat_mat("moon_plain", "#f2f0e6", rough=1.0, emit=4.5)); o.visible_shadow = False; o.visible_glossy = False
+
 def sky_light(time_of_day):
     if time_of_day == "night":
-        S.sky(NIGHT, 1.0, sky_only=(1.0, 0.9), sun_az=40, sat=1.2); SA = S.sky_sun_az(40)
-        s = S.sun(SA, 38.0, 3.4, "#a8b8ff", angle=0.55, name="moon"); key = S.key_from_sun(s)
-        S.sun(SA + 180.0, 40.0, 0.7, "#7088d8", angle=55.0, name="sky_fill", shadow=False)
-        sc.view_settings.exposure = 0.95; hz = ("#8090c0", 0.0008)
+        S.sky(NIGHT, 1.0, rot=40, sky_only=(1.7, 0.75), tint="#a8b8ff", sat=1.25)
+        s = S.sun(205, 32.0, 4.2, "#b8ccff", angle=0.5, name="moon"); key = S.key_from_sun(s); moon_plain(205, 32.0); S.star_dome(center=(0, 10, 0.0))
+        S.sun(25.0, 40.0, 0.7, "#7a90d8", angle=55.0, name="sky_fill", shadow=False)
+        sc.view_settings.exposure = 0.95; hz = ("#9aaee0", 0.0006)
     else:
         el, en, col = {"day": (34.0, 8.5, "#fff2dc"), "morning": (16.0, 8.5, "#ffd0a0"), "dusk": (9.0, 8.0, "#ff9a5a")}[time_of_day]
         S.sky(DAY, 1.0, sky_only=(1.05, 1.0), sun_az=-62, sat=1.3)
@@ -63,14 +68,14 @@ def sky_light(time_of_day):
 
 def world(time_of_day="day", manor=True, potatoes=1.0, seed=3):
     key = sky_light(time_of_day)
-    hc = "#c8c0d8" if time_of_day == "night" else "#e8d0a8"
+    hc = "#2e3c60" if time_of_day == "night" else "#e8d0a8"
     gm = S.ground_mat("ground", [("leafy_grass", "#7a9a3c", 3.0, 0.55), ("dry_ground_01", "#7a5a3a", 2.5, 0.7), ("raked_dirt", "#6a4a30", 2.0, 0.7)],
                       haze_col=hc, haze_d=(80, 900, 0.8))
     S.ground("ground", (330, 260), (330, 260), gz, gm, {"g1": lambda x, y: 1.0 if (5.5 < y < 31 and abs(x) < 17) else 0.0,
              "g2": lambda x, y: 1.0 if (5.5 < y < 31 and abs(x) < 17 and math.sin(x * 2.5) < 0.2) else 0.0}, center=(0, 20))
     hm = S.ground_mat("hills", [("forest_ground_04", "#6a8a40", 8, 0.4)], haze_col=hc, haze_d=(120, 1400, 0.93))
     S.hill_ring("hills", 0, 20, 140, 900, 90, hm, seed=3.0)
-    green = ("#2a4a1a", "#559a2a", "#9acb50") if time_of_day != "night" else ("#1a2a20", "#2f5a3a", "#5a8a6a")
+    green = ("#2a4a1a", "#559a2a", "#9acb50") if time_of_day != "night" else ("#1a2f28", "#3a5f4a", "#7aa890")
     if potatoes > 0:
         S.grass_scatter(int(1300 * potatoes), lambda r: (r.uniform(-15, 15), r.uniform(6.8, 29)), gz, tint=green, h=(0.34, 0.52), seed=seed, low=2, shadow=True)
         S.grass_scatter(260, lambda r: (r.uniform(-9, 9), r.uniform(-3, 5.2)), gz, tint=("#3a5a1a", "#7aaa3a", "#c8d86a"), h=(0.18, 0.34), seed=seed + 5, low=1, shadow=True)
@@ -137,14 +142,14 @@ def scene2():
     """4.9-9.2 s the court laughs: king centre, courtiers in wigs, one wig flies off."""
     global KEY
     KEY = world("morning"); k = person("king", "king", (0.0, 4.0, 0.0), 1.85, seed=1)
-    pts = [(-3.0, 4.6), (-1.7, 6.3), (1.8, 5.8), (3.0, 4.4), (-4.4, 7.0), (4.4, 7.4)]
+    pts = [(-2.0, 5.0), (-1.0, 6.2), (1.3, 5.8), (2.2, 4.8), (-3.3, 7.0), (3.3, 7.2)]
     cs = [person("c%d" % i, "courtier", (x, y, 0.0), 1.78 + 0.04 * (i % 2), seed=30 + i) for i, (x, y) in enumerate(pts)]
     face(k, 1, "smug")
     for i, t in enumerate(cs):
         f0 = 1 + 3 * i; face(t, f0, "laugh"); t.key(f0, lean=-4); t.key(f0 + 5, lean=5, hop=0.1, tilt=-8, squash=1.04); t.key(f0 + 10, lean=-5, hop=0.0, tilt=6, squash=0.97)
         for j in range(f0 + 15, NF, 10): t.key(j, lean=(5 if (j // 10 + i) % 2 else -5), hop=(0.12 if (j // 10 + i) % 3 == 0 else 0.0), tilt=(-8 if (j // 10 + i) % 2 else 8), squash=(1.04 if (j // 10) % 2 else 0.97))
     k.key(1, lean=0, tilt=0); k.key(40, lean=-2, tilt=3); k.key(90, lean=2, tilt=-3)
-    keys = [(1, V(2.6, -1.2, 1.85), V(0.0, 4.0, 1.45), 34.0), (50, V(1.0, -0.6, 1.8), V(0.0, 4.2, 1.4), 31.0), (NF, V(-0.2, -0.1, 1.75), V(0.0, 4.4, 1.4), 28.0)]
+    keys = [(1, V(1.8, -0.2, 1.75), V(0.0, 5.2, 1.5), 28.0), (50, V(1.0, 0.4, 1.7), V(0.0, 5.4, 1.5), 27.0), (NF, V(0.0, 0.9, 1.7), V(0.0, 5.5, 1.5), 26.0)]
     return keys, (lambda f: V(0, 4.0, 1.5), 4.5)
 
 
@@ -231,7 +236,7 @@ def scene3():
     global KEY
     KEY = world("day", manor=False, potatoes=0.6)
     huts([(-10, 17, 160, 1.0, "#d8c8a0"), (8, 19, 200, 1.1, "#cdbb94"), (24, 15, 215, 0.9, "#d8c8a0")])
-    roles = ["peasant", "e3", "e4", "e7", "e9"]; xs = [-3.2, -1.4, 0.6, 2.3, 4.0]; ys = [6.4, 4.8, 5.6, 4.4, 6.0]
+    roles = ["peasant", "peasant2", "peasant3", "peasant4", "peasant5"]; xs = [-2.4, -1.2, 0.1, 1.3, 2.5]; ys = [6.4, 4.8, 5.6, 4.4, 6.0]
     ps = [person("p%d" % i, r, (x, y, 0.0), 1.72 + 0.05 * (i % 3), seed=40 + i) for i, (r, x, y) in enumerate(zip(roles, xs, ys))]
     for i, t in enumerate(ps):
         face(t, 1, "sad"); t.key(1, lean=(-3 if i % 2 else 3), tilt=(6 if i % 2 else -6), aLx=-0.5, aLy=3.0, aRx=0.6, aRy=3.0)
@@ -240,40 +245,40 @@ def scene3():
         face(t, f_h, "shock"); t.key(f_h, lean=-9, tilt=-10, aLx=-1.3, aLy=5.2, aRx=1.4, aRy=5.2, squash=1.05); t.key(f_h + 8, lean=6, tilt=8, aLy=4.2, aRy=5.6)
         face(t, fof(21.0) + 2 * i, "sad", ew=0.0); t.key(fof(21.0) + 2 * i, lean=-5, tilt=-9, aLx=-0.9, aLy=3.4, aRx=1.0, aRy=3.4)
         t.key(fof(23.0) + 2 * i, lean=5, tilt=7)
-    keys = [(1, V(3.6, -3.4, 2.0), V(0.0, 5.4, 1.4), 28.0), (120, V(2.2, -1.4, 1.8), V(0.4, 5.4, 1.35), 30.0),
-            (240, V(0.2, 0.2, 1.7), V(1.0, 5.3, 1.35), 32.0), (365, V(-1.0, 0.9, 1.65), V(1.6, 5.2, 1.3), 34.0)]
+    keys = [(1, V(2.6, -0.4, 1.8), V(0.0, 5.2, 1.4), 24.0), (120, V(1.6, 0.4, 1.75), V(0.1, 5.2, 1.4), 25.0),
+            (240, V(0.6, 0.9, 1.7), V(0.1, 5.2, 1.4), 26.0), (365, V(-0.6, 1.3, 1.65), V(0.2, 5.2, 1.4), 27.0)]
     return keys, (lambda f: V(1.0, 5.3, 1.4), 4.5)
 
 def scene4():
     """24.4-33.6 s he sends sacks, they refuse; then the trick: guards by day, gone at night. ONE locked shot, light day -> night."""
     global KEY
     KEY = world("day", manor=True, potatoes=1.0)
-    xs = [-5.2, -2.6, 0.2, 2.9, 5.5]; ys = [8.4, 7.6, 8.9, 7.6, 8.6]
+    xs = [-2.6, -1.3, 0.0, 1.3, 2.6]; ys = [8.0, 7.4, 8.4, 7.4, 8.1]
     sol = []
     for i, (x, y) in enumerate(zip(xs, ys)):
         t, fe = walker("sol%d" % i, "soldier", [(x, y, 0), (x + (22 if i % 2 else -22), y + 1.0, 0)], fof(30.0) + 5 * i, 0.075, 1.82, seed=10 + i); sol.append(t)
         face(t, 1, "bored", look=(1.0 if i % 2 else -1.0)); t.key(1, tilt=(-5 if i % 2 else 5)); t.key(fof(26.0) + 3 * i, tilt=(8 if i % 2 else -8))
         face(t, fof(30.0) + 5 * i, "grin", look=0.0)
     world_lapse([(1, dict(el=34, en=8.5, col="#fff2dc", tint="#ffffff", expo=0.0)), (fof(28.0), dict(el=30, en=8.5, col="#fff2dc", tint="#ffffff", expo=0.0)),
-                 (fof(30.4), dict(el=9, en=7.5, col="#ff9a5a", tint="#ffd8b0", expo=0.25)), (fof(31.8), dict(el=0.5, en=2.0, col="#ff6a40", tint="#6a78b8", expo=0.7, moon=1.2)),
-                 (NF, dict(el=-6, en=0.0, col="#6a78d0", tint="#3a4a9a", expo=1.15, moon=3.4))])
-    keys = [(1, V(-1.0, -1.2, 2.0), V(0.0, 8.0, 1.5), 27.0), (110, V(-0.6, -1.0, 2.0), V(0.0, 8.0, 1.5), 27.4), (NF, V(-0.3, -0.8, 2.0), V(0.0, 8.0, 1.5), 27.8)]
+                 (fof(29.6), dict(el=9, en=7.5, col="#ff9a5a", tint="#ffd8b0", expo=0.25)), (fof(30.8), dict(el=0.5, en=2.0, col="#ff6a40", tint="#8a88c8", expo=0.6, moon=1.5)),
+                 (fof(31.9), dict(el=-6, en=0.0, col="#6a78d0", tint="#a8b8ff", expo=0.95, moon=4.2)), (NF, dict(el=-6, en=0.0, col="#6a78d0", tint="#a8b8ff", expo=0.95, moon=4.2))])
+    keys = [(1, V(-0.6, 2.4, 1.8), V(0.0, 8.0, 1.5), 23.0), (110, V(-0.3, 2.7, 1.8), V(0.0, 8.0, 1.5), 23.6), (NF, V(0.0, 3.0, 1.8), V(0.0, 8.0, 1.5), 24.0)]
     return keys, (lambda f: V(0.0, 8.0, 1.4), 6.0)
 
 def scene5():
     """33.6-42.2 s night: peasants think 'if guarded it is valuable', the first one climbs the fence."""
     global KEY
     KEY = world("night", manor=True, potatoes=1.0)
-    p0 = person("p0", "peasant", (-0.6, 3.6, 0.0), 1.75, seed=50); p1 = person("p1", "e3", (1.2, 3.2, 0.0), 1.72, seed=51); p2 = person("p2", "e4", (-2.3, 3.0, 0.0), 1.78, seed=52)
+    p0 = person("p0", "peasant", (-0.4, 3.6, 0.0), 1.75, seed=50); p1 = person("p1", "peasant2", (1.0, 3.2, 0.0), 1.72, seed=51); p2 = person("p2", "peasant3", (-1.8, 3.0, 0.0), 1.78, seed=52)
     for t in (p0, p1, p2): face(t, 1, "worry"); t.key(1, lean=-3, tilt=-4, aLx=-0.6, aLy=3.4, aRx=0.7, aRy=3.4)
     face(p0, fof(34.6), "scheme"); p0.key(fof(34.6), lean=4, tilt=5, aRx=1.0, aRy=6.2, squash=1.04); p0.key(fof(36.0), lean=-3, tilt=-3, aRy=3.4)
     face(p1, fof(36.4), "shock"); p1.key(fof(36.4), lean=-7, tilt=-8, aRx=1.4, aRy=5.4); p1.key(fof(38.0), lean=3, aRy=3.4); face(p1, fof(38.0), "scheme")
     face(p2, fof(37.4), "scheme"); p2.key(fof(37.4), lean=5, tilt=6, aLx=-1.3, aLy=5.2); p2.key(fof(39.0), lean=-2)
     # the climber goes over the fence: hop, hang, drop
-    cl = person("cl", "e7", (3.6, 2.8, 0.0), 1.74, seed=53, root=lambda f: V(3.6 + 0.5 * smooth(fof(39.0), fof(40.6), f), 2.8 + 3.8 * smooth(fof(39.3), fof(41.0), f), 0.45 * math.sin(math.pi * smooth(fof(39.5), fof(40.6), f)) * 1.2))
+    cl = person("cl", "peasant4", (2.3, 2.8, 0.0), 1.74, seed=53, root=lambda f: V(2.3 + 0.5 * smooth(fof(39.0), fof(40.6), f), 2.8 + 3.8 * smooth(fof(39.3), fof(41.0), f), 0.45 * math.sin(math.pi * smooth(fof(39.5), fof(40.6), f)) * 1.2))
     face(cl, 1, "worry", look=-1.0); face(cl, fof(39.4), "scheme"); cl.key(fof(39.0), lean=-3); cl.key(fof(40.0), lean=10, aLy=6.2, aRy=6.2, squash=1.06); cl.key(fof(41.0), lean=-4, aLy=3.4, aRy=3.4, squash=0.95)
-    sold = person("s0", "soldier", (6.4, 8.0, 0.0), 1.82, seed=60); face(sold, 1, "whistle", look=-1.0); sold.key(1, tilt=10, look=-1.0)
-    keys = [(1, V(1.2, -2.0, 1.7), V(0.0, 3.6, 1.4), 32.0), (110, V(0.8, -1.4, 1.65), V(0.2, 3.5, 1.4), 30.0), (NF, V(0.6, -0.4, 1.7), V(0.4, 3.9, 1.5), 28.0)]
+    sold = person("s0", "soldier", (3.4, 8.0, 0.0), 1.82, seed=60); face(sold, 1, "whistle", look=-1.0); sold.key(1, tilt=10, look=-1.0)
+    keys = [(1, V(0.8, -0.8, 1.7), V(0.2, 3.6, 1.4), 25.0), (110, V(0.6, -0.4, 1.65), V(0.3, 3.5, 1.4), 26.0), (NF, V(0.5, 0.2, 1.7), V(0.5, 3.9, 1.5), 27.0)]
     return keys, (lambda f: V(0.0, 3.4, 1.4), 5.0)
 
 def scene6():
@@ -282,10 +287,10 @@ def scene6():
     KEY = world("night", manor=True, potatoes=1.0)
     runners = []
     paths = [[(-8, 6.5, 0), (-3, 11, 0), (4, 16, 0)], [(8, 7.0, 0), (2, 12, 0), (-5, 17, 0)], [(-2, 20, 0), (-1, 11, 0), (-6, 4.0, 0)], [(5, 22, 0), (3, 12, 0), (7, 4.2, 0)]]
-    roles = ["peasant", "e3", "e4", "e7"]
+    roles = ["peasant", "peasant2", "peasant3", "peasant4"]
     for i, pt in enumerate(paths):
         t, fe = walker("w%d" % i, roles[i], pt, 8 + 14 * i, 0.07, 1.74, seed=70 + i); runners.append(t); face(t, 1, "scheme"); carry(t, 1)
-    dig = [person("d%d" % i, r, (x, y, 0.0), 1.72, seed=80 + i) for i, (r, x, y) in enumerate([("e9", -3.5, 12.2), ("peasant", 3.2, 13.4)])]
+    dig = [person("d%d" % i, r, (x, y, 0.0), 1.72, seed=80 + i) for i, (r, x, y) in enumerate([("peasant5", -3.5, 12.2), ("peasant", 3.2, 13.4)])]
     for i, t in enumerate(dig):
         face(t, 1, "scheme")
         for j in range(4, NF, 20): t.key(j + 4 * i, lean=-9, squash=0.94, aLy=1.2, aRy=1.2, tilt=-6); t.key(j + 4 * i + 10, lean=4, squash=1.04, aLy=4.0, aRy=4.0, tilt=3)
@@ -301,13 +306,13 @@ def scene7():
     global KEY
     KEY = world("morning", manor=True, potatoes=1.0)
     huts([(-12, 16, 160, 1.0, "#d8c8a0"), (13, 17, 200, 1.1, "#cdbb94")])
-    ps = [person("p%d" % i, r, (x, y, 0.0), 1.74 + 0.04 * (i % 3), seed=100 + i) for i, (r, x, y) in enumerate(zip(["peasant", "e3", "e4", "e7", "e9"], [-3.6, -1.7, 0.2, 2.1, 4.0], [5.2, 4.0, 5.4, 4.2, 5.0]))]
+    ps = [person("p%d" % i, r, (x, y, 0.0), 1.74 + 0.04 * (i % 3), seed=100 + i) for i, (r, x, y) in enumerate(zip(["peasant", "peasant2", "peasant3", "peasant4", "peasant5"], [-2.3, -1.15, 0.0, 1.15, 2.3], [5.2, 4.0, 5.4, 4.2, 5.0]))]
     for i, t in enumerate(ps):
         face(t, 1, "proud"); t.key(1, lean=(2 if i % 2 else -2))
         for j in range(8, NF, 28): t.key(j + 3 * i, lean=(-3 if (j // 28 + i) % 2 else 3), hop=(0.08 if (j // 28 + i) % 3 == 0 else 0.0), tilt=(5 if (j // 28 + i) % 2 else -5)); face(t, j + 3 * i + 8, ("grin" if (j // 28 + i) % 2 else "proud"))
     world_lapse([(1, dict(el=14, en=8.0, col="#ffd0a0", tint="#fff0e0", expo=0.3)), (NF // 2, dict(el=44, en=9.0, col="#fff6e8", tint="#ffffff", expo=-0.05)),
                  (NF, dict(el=12, en=8.0, col="#ffb070", tint="#ffe8c8", expo=0.35))])
-    keys = [(1, V(1.0, -3.2, 1.7), V(0.0, 5.0, 1.4), 31.0), (NF, V(0.7, -3.0, 1.7), V(0.0, 5.0, 1.4), 31.6)]
+    keys = [(1, V(0.8, 0.0, 1.7), V(0.0, 5.0, 1.4), 24.0), (NF, V(0.5, 0.3, 1.7), V(0.0, 5.0, 1.4), 24.6)]
     return keys, (lambda f: V(0.0, 5.0, 1.4), 5.0)
 
 def scene8():
@@ -316,16 +321,16 @@ def scene8():
     KEY = world("dusk", manor=True, potatoes=1.0)
     S.F  # balcony: a stone block he stands on
     mat = S.flat_mat("balcony", "#b8a890", rough=0.9)
-    S.plane("balc_top", 7.0, 3.0, mat, loc=(0, 4.0, 2.6)); 
-    bpy.ops.mesh.primitive_cube_add(size=1, location=(0, 4.0, 1.3)); b = bpy.context.active_object; b.scale = (7.0, 3.0, 2.6); b.data.materials.append(mat)
+    
+    bpy.ops.mesh.primitive_cube_add(size=1, location=(0, 4.0, 1.3)); b = bpy.context.active_object; b.scale = (6.0, 3.0, 2.6); b.data.materials.append(mat)
     k = person("king", "king", (0.0, 4.0, 2.6), 1.85, seed=1)
     face(k, 1, "smug"); k.key(1, lean=-2, tilt=-3, aLx=-0.9, aLy=2.8, aRx=1.0, aRy=2.8); k.key(fof(70.5), lean=2, tilt=3); face(k, fof(72.5), "proud"); k.key(fof(73.0), lean=-3, tilt=-5, aRx=1.3, aRy=3.4)
     k.key(fof(76.0), lean=2, tilt=4); face(k, fof(75.9), "scheme")
-    ps = [person("p%d" % i, r, (x, y, 0.0), 1.72 + 0.04 * (i % 3), seed=120 + i) for i, (r, x, y) in enumerate(zip(["peasant", "e3", "e4", "e7", "e9"], [-3.4, -1.7, 0.0, 1.8, 3.5], [0.6, -0.5, 0.8, -0.3, 0.7]))]
+    ps = [person("p%d" % i, r, (x, y, 0.0), 1.72 + 0.04 * (i % 3), seed=120 + i) for i, (r, x, y) in enumerate(zip(["peasant", "peasant2", "peasant3", "peasant4", "peasant5"], [-2.2, -1.1, 0.0, 1.1, 2.2], [0.6, -0.5, 0.8, -0.3, 0.7]))]
     for i, t in enumerate(ps):
         face(t, 1, "grin"); carry(t, 1)
         for j in range(6, NF, 18): t.key(j + 2 * i, lean=(4 if (j // 18 + i) % 2 else -4), hop=(0.06 if (j // 18 + i) % 2 else 0.0), tilt=(-5 if (j // 18 + i) % 2 else 5), aLy=(5.2 if (j // 18 + i) % 2 else 3.4), aRy=(3.4 if (j // 18 + i) % 2 else 5.0))
-    keys = [(1, V(2.0, -5.0, 3.3), V(0.0, 4.0, 3.8), 30.0), (80, V(1.0, -2.4, 3.4), V(0.0, 4.0, 3.9), 34.0), (NF, V(0.4, -1.2, 3.4), V(0.0, 4.0, 4.0), 38.0)]
+    keys = [(1, V(1.4, -6.0, 3.3), V(0.0, 4.0, 3.2), 24.0), (80, V(0.8, -5.2, 3.3), V(0.0, 4.0, 3.3), 26.0), (NF, V(0.3, -4.6, 3.3), V(0.0, 4.0, 3.5), 28.0)]
     return keys, (lambda f: V(0.0, 4.0, 4.0), 4.0)
 
 SCENES = {1: scene1, 2: scene2, 3: scene3, 4: scene4, 5: scene5, 6: scene6, 7: scene7, 8: scene8}

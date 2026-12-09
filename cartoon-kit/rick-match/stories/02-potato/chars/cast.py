@@ -412,6 +412,10 @@ ROLES = {
                     hair="#4a3a2a", moustache="droopy", bodyw=0.66, seed=22),
     "courtier": dict(hat=None, coat="#8a3a6a", coat_kind="frock", shirt="#fbf6ec", vest="#e8d8a0", bowtie="#f4f0e8", base="#3a2a40", big_hair=True,
                      hair_back=[(-1.42, 0.05), (-1.55, -0.7), (-1.2, -1.42), (-0.3, -1.7), (0.6, -1.66), (1.3, -1.35), (1.55, -0.65), (1.42, 0.05), (1.0, 0.2), (-1.0, 0.2)], hair_front=[(-1.3, -1.4), (1.3, -1.4), (1.25, -0.35), (0.8, -0.62), (0.2, -0.5), (-0.4, -0.66), (-0.9, -0.5), (-1.25, -0.3)], hair="#f2f2f2", bodyw=0.8, bodyh=2.1, blush=True, moustache=None, seed=23),
+    "peasant2": dict(hat="cap", hat_col="#5a4a3a", shirt="#c8b898", suspenders="#4a3a2a", belt=True, hair="#3a2a1a", base="#3a3028", bodyw=0.6, moustache="droopy", seed=25),
+    "peasant3": dict(hat="straw", hat_col="#d8c070", band="#7a5a3a", shirt="#9a6a4a", plaid="#d8c8a8", belt=True, hair="#8a5a2a", base="#4a3a2a", bodyw=0.54, bodyh=2.2, freckles=True, seed=26),
+    "peasant4": dict(hat=None, shirt="#8aa0a8", suspenders="#5a3a22", belt=True, hair="#7a6a5a", beard=True, base="#3a3a30", bodyw=0.64, seed=27),
+    "peasant5": dict(hat="flat", hat_col="#6a6a62", band="#3a3a3a", shirt="#b89a7a", belt=True, hair="#c8642a", base="#4a4038", bodyw=0.58, bodyh=1.95, blush=True, seed=28),
     "peasant": dict(hat="flat", hat_col="#8a7a5a", band="#4a3a2a", shirt="#d8c8a8", suspenders="#5a3a22", belt=True, hair="#6a4a2a", base="#4a3a2a", bodyw=0.56, freckles=True, seed=24),
 }
 
