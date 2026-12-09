@@ -315,7 +315,7 @@ for v in me.vertices:
     bulge = max(0, min(1, -fd / .035)) * wt if ind else 0
     # челюсть над шеей: линия спереди, к ушам тает
     dh = (v.co - PF).dot(NH)
-    rr = Vector((v.co.x, v.co.y - HC.y, 0))
+    rr = Vector((v.co.x, v.co.y - (yf + yb) / 2, 0))
     fc = -rr.y / rr.length if rr.length > 1e-4 else 0
     wj = max(0, (fc - .15) / .85) ** .7
     inh = x < .11 and neck - .06 < z < ez + .02
