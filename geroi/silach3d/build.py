@@ -230,6 +230,15 @@ def iso_cut(bm, f):
     """Разрезать меш по линии f=0 (ровный край вместо лесенки из граней)."""
     val = {v: f(v.co) for v in bm.verts}
     newv = set()
+    for e in [e for e in bm.edges if val[e.verts[0]] * val[e.verts[1]] < 0]:     # близкие точки: просто на линию
+        a_, b_ = e.verts
+        if val[a_] * val[b_] >= 0:
+            continue
+        t = val[a_] / (val[a_] - val[b_])
+        if t < .2 and abs(val[a_]) < .004:
+            a_.co = a_.co.lerp(b_.co, t); val[a_] = 0.0
+        elif t > .8 and abs(val[b_]) < .004:
+            b_.co = a_.co.lerp(b_.co, t); val[b_] = 0.0
     for e in [e for e in bm.edges if val[e.verts[0]] * val[e.verts[1]] < 0]:
         a_, b_ = e.verts
         t = val[a_] / (val[a_] - val[b_])
@@ -267,7 +276,7 @@ def shell(src, name, keep, push, mat, regions=(), solid=.006):
         p.use_smooth = True
     o = bpy.data.objects.new(name, me); CHAR.objects.link(o)
     if solid:
-        so = o.modifiers.new("Sol", "SOLIDIFY"); so.thickness = solid; so.offset = 1; so.use_even_offset = True
+        so = o.modifiers.new("Sol", "SOLIDIFY"); so.thickness = solid; so.offset = 1; so.use_even_offset = False
         apply_all(o)
     return o
 
@@ -305,11 +314,7 @@ def hairline(p):
 
 
 HAIR.append(shell(HEAD, "HairCap", hairline, lambda p: .009, M["hair"], solid=.008))
-top = box("FlatTop", (0, .014, 1.855), (.222, .236, .12), M["hair"], .03)
-sub = top.modifiers.new("Sub", "SUBSURF"); sub.levels = sub.render_levels = 1
-apply_all(top)
-for p in top.data.polygons:
-    p.use_smooth = False
+top = box("FlatTop", (0, .014, 1.857), (.222, .238, .125), M["hair"], .022)
 HAIR.append(top)
 fy = min(v.co.y for v in BODY.data.vertices if abs(v.co.x) < .02 and abs(v.co.z - 1.065) < .01)
 bk = bpy.data.meshes.new("Buckle"); bm = bmesh.new()
