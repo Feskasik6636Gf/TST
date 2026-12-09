@@ -1,0 +1,29 @@
+name: assemble-potato
+on:
+  push:
+    paths: [assemble.trigger]
+    branches: [claude/new-session-c7m8yg]
+permissions:
+  contents: write
+  actions: read
+jobs:
+  assemble:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: chunks
+          run-id: 48319744932
+          github-token: ${{ github.token }}
+          pattern: s*
+      - run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-dejavu-core >/dev/null
+          python3 tools/assemble.py
+          ls -la /tmp/final
+          [ $(stat -c %s /tmp/final/potato_short.mp4) -lt 95000000 ] || { echo "::error::potato_short.mp4 too big for git"; exit 1; }
+      - name: Publish result to branch render-output
+        run: |
+          git config user.name "render-bot"; git config user.email "render-bot@users.noreply.github.com"
+          git checkout --orphan render-output && git rm -rf -q . && mkdir -p final && cp /tmp/final/* final/ && git add final
+          git commit -q -m "potato short render" && git push -f origin render-output

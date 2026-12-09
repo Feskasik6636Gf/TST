@@ -32,6 +32,6 @@ open("/tmp/cap.ass", "w").write(ass)
 vf = "subtitles=/tmp/cap.ass"
 af = "loudnorm=I=-14:TP=-2:LRA=11,apad"
 subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", "/tmp/video_raw.mp4", "-i", "voice/vo.mp3", "-vf", vf, "-af", af, "-map", "0:v", "-map", "1:a",
-                "-c:v", "libx264", "-crf", "16", "-preset", "slow", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart", "/tmp/final/potato_short.mp4"], check=True)
+                "-c:v", "libx264", "-crf", "18", "-maxrate", "9M", "-bufsize", "18M", "-preset", "slow", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart", "/tmp/final/potato_short.mp4"], check=True)
 subprocess.run("ffmpeg -loglevel error -y -i /tmp/final/potato_short.mp4 -vf scale=720:1280:flags=lanczos -c:v libx264 -crf 27 -preset slow -c:a aac -b:a 128k -movflags +faststart /tmp/final/potato_phone.mp4", shell=True, check=True)
 subprocess.run("ffmpeg -hide_banner -i /tmp/final/potato_short.mp4 -af ebur128 -f null - 2>&1 | grep -E 'I:|Duration' | tail -2; ffmpeg -i /tmp/final/potato_short.mp4 -vf freezedetect=n=0.001:d=0.2 -an -f null - 2>&1 | grep -c freeze_start || true; ls -la /tmp/final", shell=True)
