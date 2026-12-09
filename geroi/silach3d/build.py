@@ -62,9 +62,10 @@ def flat(name, col):
 
 
 M = dict(
-    skin=toon("Skin", "#F4C7A1", "#C47F66"), hair=toon("Hair", "#A9452B", "#6A2618"), beard=toon("Beard", "#93402A", "#5E2318"),
-    brow=flat("Brow", "#6A2618"), white=flat("EyeWhite", "#FBF7F0"), iris=flat("Iris", "#3B2418"), glint=flat("Glint", "#FFFFFF"),
-    mouth=flat("Mouth", "#5A1C22"), teeth=flat("Teeth", "#F6F1E6"),
+    skin=toon("Skin", "#E4AA80", "#A9694D"), hair=toon("Hair", "#A34A2E", "#6B2A1A"), beard=toon("Beard", "#7E3220", "#4E1C14"),
+    brow=toon("Brow", "#8E3A22", "#5E2318"), white=flat("EyeWhite", "#F7F3EE"), iris=flat("Iris", "#5D7FA6"), pupil=flat("Pupil", "#1A1020"),
+    chalk=toon("Chalk", "#EBDDD6", "#B39A92"),
+    mouth=flat("Mouth", "#4A1418"), teeth=flat("Teeth", "#F6F1E6"),
     tank=toon("Tank", "#2F5FD0", "#1B2F80"), shorts=toon("Shorts", "#2F5FD0", "#1B2F80"), hem=toon("Hem", "#F4F1EA", "#B8B3C6"),
     belt=toon("Belt", "#80502F", "#45281C"), buckle=toon("Buckle", "#EEF1F4", "#8C93A8"), band=toon("Band", "#F3C431", "#A87A1C"),
     wrap=toon("Wrap", "#F7F5F1", "#BDB8C9"), sock=toon("Sock", "#F7F5F1", "#BDB8C9"), shoe=toon("Shoe", "#F6F6F2", "#AAA7BD"),
@@ -184,25 +185,7 @@ for s in S:
         for i in range(4):                                                     # костяшки и пальцы
             blob(mb, c + Vector((s * (.036 - i * .024), -.04, -.05 + .007 * abs(i - 1.5))), (.019, .026, .026))
         blob(mb, c + Vector((-s * .045, -.03, .005)), (.02, .022, .042), (s * .2, -.6, -1))  # большой палец
-    HANDS[s] = sculpt("Hand" + ("L" if s > 0 else "R"), hand, res=.006, mat=M["wrap"])
-
-# ---------------------------------------------------------------- голова: отдельно, сидит на шее
-def head(mb):
-    blob(mb, (0, .01, 1.765), (.10, .115, .105))
-    blob(mb, (0, -.04, 1.70), (.095, .08, .08))
-    blob(mb, (0, -.035, 1.645), (.09, .075, .05))
-    blob(mb, (0, -.085, 1.625), (.045, .035, .035))
-    blob(mb, (0, -.095, 1.765), (.075, .025, .022))
-    blob(mb, (0, -.118, 1.712), (.02, .03, .035), (0, -.4, 1))
-    blob(mb, (0, -.13, 1.69), (.022, .022, .02))
-    for s in S:
-        blob(mb, (s * .06, -.075, 1.69), (.04, .035, .035))
-        blob(mb, (s * .1, .01, 1.72), (.02, .036, .05))                                   # большое ухо
-        blob(mb, (s * .038, -.105, 1.738), (.022, .02, .016), neg=True, stiff=1.2)  # глазницы
-
-
-HEAD = sculpt("Head", head, res=.006, mat=M["skin"])
-
+    HANDS[s] = sculpt("Hand" + ("L" if s > 0 else "R"), hand, res=.006, mat=M["chalk"])
 
 def sph(name, c, r, mat, parent_col=CHAR, seg=24):
     bm = bmesh.new(); bmesh.ops.create_uvsphere(bm, u_segments=seg, v_segments=seg // 2 + 2, radius=1)
@@ -227,31 +210,7 @@ def box(name, c, d, mat, bevel=.0, rot=(0, 0, 0)):
     return o
 
 
-FACE = []
-for s in S:
-    FACE.append(sph("Eye" + str(s), (s * .038, -.098, 1.737), (.018, .014, .015), M["white"]))
-    FACE.append(sph("Iris" + str(s), (s * .036, -.111, 1.734), (.0068, .003, .0075), M["iris"]))
-    FACE.append(sph("Lid" + str(s), (s * .038, -.1, 1.742), (.021, .018, .0115), M["skin"]))             # тяжёлое верхнее веко
-    FACE.append(sph("Brow" + str(s), (s * .042, -.117, 1.766), (.03, .009, .0095), M["brow"]))
-    FACE[-1].rotation_euler = (0, math.radians(-s * 9), math.radians(s * 12))
-FACE.append(sph("Mouth", (0, -.124, 1.658), (.03, .008, .010), M["mouth"]))
-FACE.append(sph("Teeth", (0, -.128, 1.662), (.022, .004, .0045), M["teeth"]))
-
-# борода с усами
-def beard(mb):
-    blob(mb, (0, -.09, 1.628), (.078, .048, .044), stiff=3)                       # квадратный низ
-    for s in S:
-        blob(mb, (s * .066, -.05, 1.65), (.036, .062, .056))
-        blob(mb, (s * .072, -.075, 1.68), (.03, .038, .032))
-        blob(mb, (s * .094, -.012, 1.705), (.016, .032, .042))
-        blob(mb, (s * .024, -.124, 1.677), (.031, .013, .011))
-    blob(mb, (0, -.127, 1.655), (.032, .02, .016), neg=True, stiff=1.5)                   # место для рта
-
-
-BEARD = sculpt("Beard", beard, res=.005, smooth=4, mat=M["beard"])
-
 # рыжая площадка: короб со скруглёнными рёбрами + виски
-HAIR = []          # см. ниже, после функции shell
 
 
 # ---------------------------------------------------------------- одежда: копии поверхности тела, отдельные меши
@@ -283,6 +242,8 @@ def shell(src, name, keep, push, mat, regions=(), solid=.006, deform=None):
     bmesh.ops.delete(bm, geom=[f for f in bm.faces if keep(f.calc_center_median()) < 0], context="FACES")
     bmesh.ops.delete(bm, geom=[v for v in bm.verts if not v.link_faces], context="VERTS")
     me.materials.clear(); me.materials.append(mat)
+    for f in bm.faces:
+        f.material_index = 0
     for fld, key in regions:
         iso_cut(bm, fld)
         me.materials.append(M[key]); idx = len(me.materials) - 1
@@ -317,12 +278,30 @@ def tank_f(p):
 
 
 SIDE = lambda p: 1 if p.x > 0 else -1
+def paint(ob, field, key):
+    """Нарисовать зону цветом прямо на поверхности (ровный край, линия Line Art по границе материала)."""
+    me = ob.data
+    if M[key].name not in me.materials:
+        me.materials.append(M[key])
+    idx = list(me.materials).index(M[key])
+    bm = bmesh.new(); bm.from_mesh(me)
+    iso_cut(bm, field)
+    for f in bm.faces:
+        if field(f.calc_center_median()) > 0:
+            f.material_index = idx
+    bm.to_mesh(me); bm.free()
+    for pl in me.polygons:
+        pl.use_smooth = True
+
+
+paint(BODY, tank_f, "tank")
+
+
 def hem_z(p):
     return .665 + .065 * smooth01((.10 - abs(p.x)) / .09)               # шаговый шов выше, две штанины
 
 
 CLOTH = [
-    shell(BODY, "Tank", tank_f, lambda p: .007, M["tank"]),
     shell(BODY, "Shorts", lambda p: min(p.z - hem_z(p), 1.045 - p.z), lambda p: .012 + .012 * smooth01((.80 - p.z) / .14), M["shorts"],
           [(lambda p: hem_z(p) + .035 - p.z, "hem")]),
     shell(BODY, "Belt", lambda p: min(p.z - 1.012, 1.118 - p.z), lambda p: .026, M["belt"], solid=.012),
@@ -336,61 +315,6 @@ for sd in S:
 for s in S:
     w = W[s]; d = (E[s] - W[s]).normalized()
     CLOTH.append(shell(ARMS[s], "Band" + str(s), lambda p, w=w, d=d: min((p - w).dot(d) - .012, .062 - (p - w).dot(d)), lambda p: .011, M["band"]))
-def hairline(p):
-    side = smooth01((abs(p.x) - .068) / .02) * smooth01((p.y + .075) / .03)
-    back = smooth01((p.y - .02) / .05)
-    return min(p.z - (1.818 - .115 * side - .06 * back), 1.84 - p.z)       # короткие виски и затылок под блоком
-
-
-ZB, ZF, HC = 1.755, 1.935, Vector((0, .02))         # от ZB вверх: прямые стенки, плоский верх на ZF
-AX, AY, NP = .106, .112, 4.0                           # периметр площадки: скруглённый прямоугольник
-
-
-def perim(dx, dy):
-    r = math.hypot(dx, dy) or 1e-6
-    c, s_ = abs(dx) / r, abs(dy) / r
-    return 1 / ((c / AX) ** NP + (s_ / AY) ** NP) ** (1 / NP)
-
-
-def flattop(bm):
-    up = [v for v in bm.verts if v.co.z > ZB]
-    zh = max(v.co.z for v in up)
-    band = {}
-    for v in up:                                       # радиус головы в каждом срезе и направлении
-        d = v.co.xy - HC
-        k = (round((v.co.z - ZB) / .006), round(math.degrees(math.atan2(d.y, d.x)) / 12))
-        band[k] = max(band.get(k, 0), d.length)
-    for v in up:
-        d = v.co.xy - HC
-        k = (round((v.co.z - ZB) / .006), round(math.degrees(math.atan2(d.y, d.x)) / 12))
-        ratio = d.length / band[k] if band[k] > 1e-6 else 0
-        u = (v.co.z - ZB) / (zh - ZB)
-        z = v.co.z + (ZF - zh) * u                        # низ у линии роста почти на месте
-        z = z + (ZF - z) * smooth01((u - .72) / .28)     # верх сплющить в площадку
-        if d.length > 1e-6:
-            v.co.xy = HC + d.normalized() * perim(d.x, d.y) * ratio
-        v.co.z = z
-
-
-# площадка-флэттоп: чистый скруглённый брусок (бевел + сглаживание), без сжатых срезов
-tm = bpy.data.meshes.new("HairTop"); bm = bmesh.new()
-bmesh.ops.create_cube(bm, size=1)
-bmesh.ops.scale(bm, vec=(2 * AX, 2 * AY, ZF - ZB), verts=bm.verts)
-bm.to_mesh(tm); bm.free()
-top = bpy.data.objects.new("HairTop", tm); CHAR.objects.link(top)
-top.location = (HC.x, HC.y, (ZB + ZF) / 2)
-bv = top.modifiers.new("Bev", "BEVEL"); bv.width = .03; bv.segments = 5; bv.limit_method = "NONE"
-sd = top.modifiers.new("Sub", "SUBSURF"); sd.levels = sd.render_levels = 2
-apply_all(top)
-for v in top.data.vertices:                       # чуть сужаем кверху и скругляем крышку
-    u = v.co.z / (ZF - ZB) + .5                    # координаты локальные, центр бруска в нуле
-    k_ = 1 - .05 * (1 - smooth01(u / .4)); v.co.x *= k_ + .05 * u; v.co.y *= k_ + .02 * u
-for v in top.data.vertices:                       # стриженый неровный верх
-    if v.co.z > (ZF - ZB) * .42:
-        v.co.z += .006 * math.sin(v.co.x * 95 + 1.3) * math.cos(v.co.y * 70)
-for pl in top.data.polygons: pl.use_smooth = True
-top.data.materials.append(M["hair"]); HAIR.append(top)
-for h in HAIR: h.visible_shadow = False             # без «ряби» от самозатенения
 fy = min(v.co.y for v in BODY.data.vertices if abs(v.co.x) < .02 and abs(v.co.z - 1.065) < .01)
 bk = bpy.data.meshes.new("Buckle"); bm = bmesh.new()
 NU, NV, RR, rr = 32, 10, .03, .0065                   # пряжка-кольцо «Θ»: тор + перекладина
@@ -403,6 +327,108 @@ bar = bmesh.ops.create_cube(bm, size=1)["verts"]
 for v in bar: v.co = Vector((v.co.x * .07, v.co.y * .011, v.co.z * .011))
 bm.to_mesh(bk); bm.free(); bk.materials.append(M["buckle"])
 BUCK = bpy.data.objects.new("Buckle", bk); BUCK.location = (0, fy - .036, 1.065); CHAR.objects.link(BUCK)
+
+# ---------------------------------------------------------------- голова: один блок, всё лицо нарисовано на нём
+HX, HY, HZ0, HZ1 = .11, .12, 1.66, 1.96            # полуширина, полуглубина, низ бороды, верх флэттопа
+
+
+def sgnpow(c, m):
+    return math.copysign(abs(c) ** m, c)
+
+
+hm = bpy.data.meshes.new("Head"); bm = bmesh.new()
+bmesh.ops.create_uvsphere(bm, u_segments=160, v_segments=120, radius=1)
+zc, hc = (HZ0 + HZ1) / 2, (HZ1 - HZ0) / 2
+for v in bm.verts:
+    d = v.co.normalized(); lat = math.asin(max(-1, min(1, d.z))); lon = math.atan2(d.y, d.x)
+    x = HX * sgnpow(math.cos(lat), .22) * sgnpow(math.cos(lon), .55)
+    y = HY * sgnpow(math.cos(lat), .22) * sgnpow(math.sin(lon), .55)
+    z = zc + hc * sgnpow(math.sin(lat), .22)
+    if y < 0:
+        y -= .012 * smooth01((1.76 - z) / .07)                     # борода-подбородок чуть вперёд
+        y += .014 * smooth01((z - 1.87) / .08)                     # лоб слегка назад
+    else:
+        y *= 1 - .18 * smooth01((1.74 - z) / .08)                 # затылок уходит в шею
+    x *= 1 - .08 * smooth01((1.72 - z) / .06)                     # скругление низа челюсти
+    if z > HZ1 - .012:                                            # стриженый неровный верх
+        z += .006 * math.sin(x * 95 + 1.3) * math.cos(y * 70)
+    v.co = Vector((x, y, z))
+bm.to_mesh(hm); bm.free()
+HEAD = bpy.data.objects.new("Head", hm); CHAR.objects.link(HEAD); hm.materials.append(M["skin"])
+rm = HEAD.modifiers.new("R", "REMESH"); rm.mode = "VOXEL"; rm.voxel_size = .0032   # ровная мелкая сетка под рисунок
+sm = HEAD.modifiers.new("S", "SMOOTH"); sm.factor = .5; sm.iterations = 3
+apply_all(HEAD)
+
+FRONT = lambda p: -.05 - p.y                                       # только лицевая сторона
+
+
+def hair_f(p):
+    x = abs(p.x)
+    h = 1.885 - .045 * smooth01((x - .055) / .035)                   # линия роста: прямая, углы скруглены
+    sw = smooth01((p.y + .075) / .04); h = h * (1 - sw) + 1.835 * sw   # бока: до верха уха
+    bw = smooth01((p.y - .01) / .05); h = h * (1 - bw) + 1.70 * bw     # затылок целиком
+    return p.z - h
+
+
+def beard_f(p):
+    x = abs(p.x)
+    top = 1.768 if x < .045 else 1.755 + .55 * (x - .045)               # усы под носом, край по щеке к уху
+    sw = smooth01((p.y + .065) / .04); top = top * (1 - sw) + 1.84 * sw  # бакенбарды до волос
+    return min(top - p.z, .02 - p.y)
+
+
+def mouth_c(x):
+    return 1.736 + 5 * x * x                                       # линия улыбки
+
+
+def mouth_f(p):
+    return min(FRONT(p), 1 - (p.x / .034) ** 2 - ((p.z - mouth_c(p.x) + .002) / .012) ** 2)
+
+
+def teeth_f(p):
+    return min(mouth_f(p), p.z - mouth_c(p.x) + .001)
+
+
+def eye_f(p, s, r):
+    cx, cz = s * .043, 1.833
+    return min(FRONT(p), 1 - ((p.x - cx) / r[0]) ** 2 - ((p.z - cz + .004 * s * (p.x - cx) / .024) / r[1]) ** 2)
+
+
+def brow_f(p, s):
+    dx, dz = p.x - s * .046, p.z - 1.858
+    t = math.radians(-s * 9); u = dx * math.cos(t) + dz * math.sin(t); w = -dx * math.sin(t) + dz * math.cos(t)
+    return min(FRONT(p), 1 - (abs(u) / .031) ** 4 - (abs(w) / .0075) ** 4)
+
+
+paint(HEAD, hair_f, "hair")
+paint(HEAD, beard_f, "beard")
+paint(HEAD, mouth_f, "mouth")
+paint(HEAD, teeth_f, "teeth")
+for s in S:
+    paint(HEAD, lambda p, s=s: eye_f(p, s, (.024, .0115)), "white")
+    paint(HEAD, lambda p, s=s: min(FRONT(p), .0078 ** 2 - (p.x - s * .041) ** 2 - (p.z - 1.832) ** 2), "iris")
+    paint(HEAD, lambda p, s=s: min(FRONT(p), .0034 ** 2 - (p.x - s * .041) ** 2 - (p.z - 1.832) ** 2), "pupil")
+    paint(HEAD, lambda p, s=s: brow_f(p, s), "brow")
+
+
+def nose(mb):
+    blob(mb, (0, -.113, 1.805), (.009, .01, .026), (0, -.3, 1))      # спинка
+    blob(mb, (0, -.122, 1.781), (.015, .013, .012))                # кончик, широкий
+    for s in S:
+        blob(mb, (s * .014, -.114, 1.776), (.01, .01, .008))         # крылья
+
+
+NOSE = sculpt("Nose", nose, res=.003, smooth=3, mat=M["skin"])
+EARS = []
+for s in S:
+    def ear(mb, s=s):
+        blob(mb, (s * .112, .006, 1.812), (.017, .026, .038))
+        blob(mb, (s * .123, .006, 1.812), (.006, .014, .024), neg=True, stiff=1.5)   # впадина уха
+    EARS.append(sculpt("Ear" + str(s), ear, res=.003, smooth=3, mat=M["skin"]))
+for s in S:                                                          # мел на предплечьях
+    w = W[s]; d = (E[s] - W[s]).normalized()
+    paint(ARMS[s], lambda p, w=w, d=d: .09 - (p - w).dot(d), "chalk")
+
 
 # кроссовки
 SHOES = {}
@@ -422,17 +448,6 @@ for s in S:
             f.material_index = 1
     bm.to_mesh(o.data); bm.free()
     SHOES[s] = o
-
-# ---------------------------------------------------------------- голова: поднять и укоротить под референс
-bpy.context.view_layer.update()
-for o in [HEAD, BEARD] + FACE + HAIR:
-    mw, mi = o.matrix_world.copy(), o.matrix_world.inverted()
-    for v in o.data.vertices:
-        p = mw @ v.co
-        p.z = 1.69 + (p.z - 1.59) * .82; p.x *= 1.02
-        v.co = mi @ p
-    o.data.update()
-
 
 # ---------------------------------------------------------------- поза «идёт на камеру» (как на референсе)
 def rot_about(p, piv, axis, ang):
