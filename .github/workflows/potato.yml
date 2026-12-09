@@ -6,23 +6,13 @@ on:
       - 'potato/**'
       - '.github/workflows/potato.yml'
 jobs:
-  stills:
-    runs-on: ubuntu-latest
-    timeout-minutes: 40
-    defaults: { run: { working-directory: potato } }
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with: { node-version: 22 }
-      - run: npm install --no-audit --no-fund
-      - run: sudo apt-get update -qq && sudo apt-get install -y -qq libnss3 libatk1.0-0 libatk-bridge2.0-0 libcups2 libdrm2 libxkbcommon0 libxcomposite1 libxdamage1 libxrandr2 libgbm1 libasound2t64 libpango-1.0-0 libcairo2 || true
-      - run: npx remotion browser ensure
-      - run: ./stills.sh
-      - uses: actions/upload-artifact@v4
-        with: { name: potato-stills, path: potato/stills/*.jpg }
-  video:
+  chunk:
     runs-on: ubuntu-latest
     timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
     defaults: { run: { working-directory: potato } }
     steps:
       - uses: actions/checkout@v4
@@ -31,10 +21,27 @@ jobs:
       - run: npm install --no-audit --no-fund
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg libnss3 libatk1.0-0 libatk-bridge2.0-0 libcups2 libdrm2 libxkbcommon0 libxcomposite1 libxdamage1 libxrandr2 libgbm1 libasound2t64 libpango-1.0-0 libcairo2 || true
       - run: npx remotion browser ensure
-      - name: Render
-        run: npx remotion render PotatoFilm out.mp4 --gl=swangle --concurrency=4 --crf=18 --log=error
-      - name: Phone copy under 30 MB
-        run: ffmpeg -y -loglevel error -i out.mp4 -c:v libx264 -b:v 2800k -maxrate 3400k -bufsize 6000k -preset slow -c:a aac -b:a 128k -movflags +faststart out_phone.mp4 && ls -la out*.mp4
+      - name: Render chunk
+        run: |
+          A=$(( ${{ matrix.part }} * 194 )); B=$(( A + 193 )); [ $B -gt 2319 ] && B=2319
+          npx remotion render PotatoFilm part.mp4 --frames=$A-$B --gl=swangle --concurrency=4 --crf=14 --muted --log=error
+      - uses: actions/upload-artifact@v4
+        with: { name: part-${{ matrix.part }}, path: potato/part.mp4 }
+  merge:
+    needs: chunk
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: potato } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { path: parts, pattern: part-*, working-directory: potato }
+      - name: Concat and mux audio
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          for i in 0 1 2 3 4 5 6 7 8 9 10 11; do echo "file 'parts/part-$i/part.mp4'" >> list.txt; done
+          ffmpeg -y -loglevel error -f concat -safe 0 -i list.txt -i public/audio/mix.mp3 -map 0:v -map 1:a -c:v libx264 -crf 17 -preset slow -pix_fmt yuv420p -c:a aac -b:a 160k -shortest -movflags +faststart out.mp4
+          ffmpeg -y -loglevel error -i out.mp4 -c:v libx264 -b:v 2800k -maxrate 3400k -bufsize 6000k -preset slow -c:a aac -b:a 128k -movflags +faststart out_phone.mp4
+          ls -la out*.mp4; ffprobe -hide_banner out.mp4 2>&1 | grep -E "Duration|Stream"
       - uses: actions/upload-artifact@v4
         with: { name: potato-video, path: "potato/out*.mp4" }
       - name: Rick's Clips checker
