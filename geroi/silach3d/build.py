@@ -25,13 +25,10 @@ def toon(name, light, shade, mid=None):
     t = m.node_tree; t.nodes.clear(); n = t.nodes.new
     d, s, r, o = n("ShaderNodeBsdfDiffuse"), n("ShaderNodeShaderToRGB"), n("ShaderNodeValToRGB"), n("ShaderNodeOutputMaterial")
     em = n("ShaderNodeEmission")
-    r.color_ramp.interpolation = "EASE"
+    r.color_ramp.interpolation = "CONSTANT"                       # как в мультике: свет и тень с жёсткой границей
     e = r.color_ramp.elements
-    mid = mid or tuple((a * .55 + b * .45) for a, b in zip(lin(light), lin(shade)))
-    e[0].position, e[0].color = .30, lin(shade)
-    e[1].position, e[1].color = .37, mid
-    k = e.new(.74); k.color = mid
-    k = e.new(.80); k.color = lin(light)
+    e[0].position, e[0].color = 0, lin(shade)
+    e[1].position, e[1].color = .42, lin(light)
     L = t.links.new
     L(d.outputs[0], s.inputs[0]); L(s.outputs[0], r.inputs[0])
     # ободок (как в Panda-Toon-Shader): край силуэта на светлой стороне чуть светлее
@@ -46,7 +43,7 @@ def toon(name, light, shade, mid=None):
     mx.inputs[7].default_value = tuple(min(1, c * 1.0) for c in lin(light)[:3]) + (1,)
     L(lw.outputs["Facing"], rr.inputs[0]); L(s.outputs[0], rl.inputs[0])
     L(rr.outputs[0], lt.inputs[0]); L(rl.outputs[0], lt.inputs[1])
-    sc = n("ShaderNodeMath"); sc.operation = "MULTIPLY"; sc.inputs[1].default_value = .45
+    sc = n("ShaderNodeMath"); sc.operation = "MULTIPLY"; sc.inputs[1].default_value = .25
     L(lt.outputs[0], sc.inputs[0]); L(sc.outputs[0], mx.inputs[0])
     L(r.outputs[0], mx.inputs[6]); L(mx.outputs[2], em.inputs[0]); L(em.outputs[0], o.inputs[0])
     t.nodes.remove(mk)
@@ -62,11 +59,11 @@ def flat(name, col):
 
 
 M = dict(
-    skin=toon("Skin", "#E4AA80", "#A9694D"), hair=toon("Hair", "#A34A2E", "#6B2A1A"), beard=toon("Beard", "#7E3220", "#4E1C14"),
+    skin=toon("Skin", "#C99A76", "#8C604C"), hair=toon("Hair", "#8E3E26", "#5A2216"), beard=toon("Beard", "#6A2A1A", "#461811"),
     brow=toon("Brow", "#8E3A22", "#5E2318"), white=flat("EyeWhite", "#F7F3EE"), iris=flat("Iris", "#5D7FA6"), pupil=flat("Pupil", "#1A1020"),
-    chalk=toon("Chalk", "#EBDDD6", "#B39A92"),
+    chalk=toon("Chalk", "#E6DCDC", "#ADA0A6"), ink=flat("InkLine", "#4A2A20"),
     mouth=flat("Mouth", "#4A1418"), teeth=flat("Teeth", "#F6F1E6"),
-    tank=toon("Tank", "#2F5FD0", "#1B2F80"), shorts=toon("Shorts", "#2F5FD0", "#1B2F80"), hem=toon("Hem", "#F4F1EA", "#B8B3C6"),
+    tank=toon("Tank", "#2B4FB8", "#1A2A6E"), shorts=toon("Shorts", "#2F5FD0", "#1B2F80"), hem=toon("Hem", "#F4F1EA", "#B8B3C6"),
     belt=toon("Belt", "#80502F", "#45281C"), buckle=toon("Buckle", "#EEF1F4", "#8C93A8"), band=toon("Band", "#F3C431", "#A87A1C"),
     wrap=toon("Wrap", "#F7F5F1", "#BDB8C9"), sock=toon("Sock", "#F7F5F1", "#BDB8C9"), shoe=toon("Shoe", "#F6F6F2", "#AAA7BD"),
     sole=toon("Sole", "#3F63C8", "#22357A"),
@@ -123,20 +120,19 @@ S = (1, -1)  # левая сторона персонажа +x, правая -x;
 # ---------------------------------------------------------------- тело: туловище, шея, ноги
 def body(mb):
     """Пропорции сняты с референса (analiz/ANALIZ.md): длинный прямой торс, мощные трапеции, толстые бёдра."""
-    blob(mb, (0, .01, .86), (.175, .115, .12))                         # таз
-    blob(mb, (0, -.015, .98), (.16, .10, .10))                      # низ живота
-    blob(mb, (0, 0, 1.08), (.178, .115, .10))                          # талия под поясом
-    blob(mb, (0, 0, 1.22), (.20, .13, .14))                         # рёбра
-    blob(mb, (0, 0, 1.38), (.235, .13, .11))                          # грудная клетка
-    blob(mb, (0, .07, 1.34), (.20, .07, .16))                        # спина
-    blob(mb, (0, .015, 1.64), (.088, .082, .13))                     # толстая короткая шея
+    blob(mb, (0, .01, .86), (.175, .115, .12))                       # таз
+    blob(mb, (0, -.01, 1.0), (.17, .115, .12))                       # живот ровный
+    blob(mb, (0, 0, 1.12), (.19, .125, .12))                         # талия
+    blob(mb, (0, 0, 1.29), (.225, .135, .18))                        # грудная клетка-бочка
+    blob(mb, (0, -.01, 1.44), (.215, .13, .10))                      # верх груди, плоский
+    blob(mb, (0, .06, 1.36), (.20, .08, .17))                        # спина
+    blob(mb, (0, .015, 1.645), (.122, .10, .14))                     # толстая шея
     for s in S:
-        blob(mb, (s * .10, -.075, 1.37), (.11, .06, .075))           # грудные
-        blob(mb, (s * .17, .03, 1.29), (.075, .085, .13))             # широчайшие
-        limb(mb, (s * .065, .05, 1.615), (s * .27, .015, 1.545), .06, .058)  # трапеция: от уха косо к плечу
-        blob(mb, (s * .15, .05, 1.555), (.10, .065, .06))
-        blob(mb, (s * .25, .01, 1.50), (.07, .08, .065))             # верх плеча под дельту
-        blob(mb, (s * .04, -.03, 1.66), (.028, .028, .07), (-s * .3, -.2, 1))  # кивательные мышцы
+        blob(mb, (s * .09, -.06, 1.39), (.10, .07, .07))             # грудные, без ложбинки
+        blob(mb, (s * .165, .03, 1.30), (.07, .09, .15))             # широчайшие
+        limb(mb, (s * .08, .05, 1.665), (s * .27, .015, 1.575), .072, .066)  # трапеция: от уха косо к плечу
+        blob(mb, (s * .16, .05, 1.595), (.11, .07, .07))
+        blob(mb, (s * .25, .01, 1.53), (.075, .085, .07))             # верх плеча под дельту
         blob(mb, (s * .09, .07, .84), (.10, .08, .10))               # ягодицы
         limb(mb, (s * .13, 0, .82), (s * .14, -.01, .48), .098, .105)  # бедро
         blob(mb, (s * .145, -.045, .64), (.072, .065, .14))           # квадрицепс
@@ -147,33 +143,25 @@ def body(mb):
         blob(mb, (s * .135, 0, .09), (.045, .05, .06))                # лодыжка
 
 
-BODY = sculpt("Body", body, mat=M["skin"])
+BODY = sculpt("Body", body, mat=M["skin"], voxel=.0045)
 
 # ---------------------------------------------------------------- руки: отдельные детали, заходят в плечо
-J = {s: Vector((s * .315, 0, 1.50)) for s in S}
+J = {s: Vector((s * .30, 0, 1.53)) for s in S}
 E = {s: Vector((s * .42, .04, 1.21)) for s in S}
 W = {s: Vector((s * .49, 0, .98)) for s in S}
 ARMS = {}
 for s in S:
     def arm(mb, s=s):
         j, e, w = J[s], E[s], W[s]
-        blob(mb, j + Vector((s * .01, .0, -.04)), (.065, .07, .08))              # основа плеча (дельта — отдельно)
-        limb(mb, j + (e - j) * .12, e, .075, .08)                                # плечо руки
-        blob(mb, j.lerp(e, .55) + Vector((0, -.035, 0)), (.068, .062, .11), e - j)  # бицепс
-        blob(mb, j.lerp(e, .45) + Vector((s * .01, .04, 0)), (.068, .068, .12), e - j)  # трицепс
-        blob(mb, e, (.055, .055, .05))
-        limb(mb, e, w, .072, .064)                                               # предплечье
-        blob(mb, e.lerp(w, .22) + Vector((s * .015, -.02, 0)), (.07, .065, .085), w - e)  # толстое у локтя
-        blob(mb, w, (.045, .038, .035))
-    ARMS[s] = sculpt("Arm" + ("L" if s > 0 else "R"), arm, smooth=14, mat=M["skin"])
+        blob(mb, j + Vector((s * .015, -.005, 0)), (.115, .11, .12))             # огромная круглая дельта
+        limb(mb, j, e, .092, .092)                                               # плечо руки — ровная толстая труба
+        blob(mb, e, (.064, .064, .055))
+        limb(mb, e, w, .072, .066)                                               # предплечье
+        blob(mb, e.lerp(w, .25), (.077, .072, .09), w - e)                       # мощное у локтя
+        blob(mb, w, (.05, .042, .035))
+    ARMS[s] = sculpt("Arm" + ("L" if s > 0 else "R"), arm, smooth=14, mat=M["skin"], voxel=.004)
 
-DELTS = {}
-for s in S:
-    def delt(mb, s=s):
-        j, e = J[s], E[s]
-        blob(mb, j + Vector((s * .012, -.005, .0)), (.07, .085, .092))
-        blob(mb, j.lerp(e, .3) + Vector((s * .02, -.01, 0)), (.058, .068, .07), e - j)   # клин к локтю
-    DELTS[s] = sculpt("Delt" + ("L" if s > 0 else "R"), delt, mat=M["skin"])
+DELTS = {s: None for s in S}                                                     # дельта теперь часть руки
 
 # кисти в белой обмотке: кулак
 HANDS = {}
@@ -271,9 +259,9 @@ def smooth01(x):
 
 def tank_f(p):
     x = abs(p.x)
-    neck = (1.40 + 12 * x * x) if p.y < 0 else (1.52 + 5 * x * x)               # широкий U-вырез
-    inner = max(neck - p.z, x - .108)                                         # ниже выреза или уже на лямке
-    arm = .176 + .17 * max(0, 1.64 - p.z) - x                                  # пройма: косо от лямки к подмышке
+    neck = (1.36 + .12 * (x / .10) ** 2.6) if p.y < 0 else (1.52 + 5 * x * x)               # глубокий широкий U-вырез
+    inner = max(neck - p.z, x - .10)                                         # ниже выреза или уже на лямке
+    arm = .16 + .19 * max(0, 1.66 - p.z) - x                                  # пройма: косо от лямки к подмышке
     return min(p.z - 1.035, inner, max(arm, 1.26 - p.z))
 
 
@@ -364,7 +352,7 @@ FRONT = lambda p: -.05 - p.y                                       # тольк�
 
 def hair_f(p):
     x = abs(p.x)
-    h = 1.885 - .045 * smooth01((x - .055) / .035)                   # линия роста: прямая, углы скруглены
+    h = 1.90 - .05 * smooth01((x - .06) / .035)                   # линия роста: прямая, углы скруглены
     sw = smooth01((p.y + .075) / .04); h = h * (1 - sw) + 1.835 * sw   # бока: до верха уха
     bw = smooth01((p.y - .01) / .05); h = h * (1 - bw) + 1.70 * bw     # затылок целиком
     return p.z - h
@@ -382,7 +370,7 @@ def mouth_c(x):
 
 
 def mouth_f(p):
-    return min(FRONT(p), 1 - (p.x / .034) ** 2 - ((p.z - mouth_c(p.x) + .002) / .012) ** 2)
+    return min(FRONT(p), 1 - (p.x / .04) ** 2 - ((p.z - mouth_c(p.x) + .004) / .016) ** 2)
 
 
 def teeth_f(p):
@@ -395,8 +383,8 @@ def eye_f(p, s, r):
 
 
 def brow_f(p, s):
-    dx, dz = p.x - s * .046, p.z - 1.858
-    t = math.radians(-s * 9); u = dx * math.cos(t) + dz * math.sin(t); w = -dx * math.sin(t) + dz * math.cos(t)
+    dx, dz = p.x - s * .046, p.z - 1.852
+    t = math.radians(s * 4); u = dx * math.cos(t) + dz * math.sin(t); w = -dx * math.sin(t) + dz * math.cos(t)
     return min(FRONT(p), 1 - (abs(u) / .031) ** 4 - (abs(w) / .0075) ** 4)
 
 
@@ -405,7 +393,8 @@ paint(HEAD, beard_f, "beard")
 paint(HEAD, mouth_f, "mouth")
 paint(HEAD, teeth_f, "teeth")
 for s in S:
-    paint(HEAD, lambda p, s=s: eye_f(p, s, (.024, .0115)), "white")
+    paint(HEAD, lambda p, s=s: min(eye_f(p, s, (.026, .012)), p.z - 1.833), "ink")        # тёмное верхнее веко
+    paint(HEAD, lambda p, s=s: eye_f(p, s, (.023, .0092)), "white")
     paint(HEAD, lambda p, s=s: min(FRONT(p), .0078 ** 2 - (p.x - s * .041) ** 2 - (p.z - 1.832) ** 2), "iris")
     paint(HEAD, lambda p, s=s: min(FRONT(p), .0034 ** 2 - (p.x - s * .041) ** 2 - (p.z - 1.832) ** 2), "pupil")
     paint(HEAD, lambda p, s=s: brow_f(p, s), "brow")
@@ -422,9 +411,27 @@ NOSE = sculpt("Nose", nose, res=.003, smooth=3, mat=M["skin"])
 EARS = []
 for s in S:
     def ear(mb, s=s):
-        blob(mb, (s * .112, .006, 1.812), (.017, .026, .038))
-        blob(mb, (s * .123, .006, 1.812), (.006, .014, .024), neg=True, stiff=1.5)   # впадина уха
+        blob(mb, (s * .12, .006, 1.805), (.024, .036, .05))
+        blob(mb, (s * .136, .006, 1.805), (.006, .014, .024), neg=True, stiff=1.5)   # впадина уха
     EARS.append(sculpt("Ear" + str(s), ear, res=.003, smooth=3, mat=M["skin"]))
+def seg_f(p, a, b, w):
+    """Тонкая нарисованная линия: полоса ширины w вдоль отрезка a-b (в проекции спереди)."""
+    a, b = Vector(a), Vector(b); q = Vector((p.x, p.z))
+    t = max(0, min(1, (q - a).dot(b - a) / (b - a).length_squared))
+    return w - (q - (a + (b - a) * t)).length
+
+
+LINES = []
+for s in S:
+    LINES += [((s * .03, 1.535), (s * .165, 1.553), .0028),             # ключицы
+              ((s * .088, 1.70), (s * .025, 1.56), .0024)]             # кивательные мышцы — буква V
+LINES.append(((0, 1.30), (0, 1.43), .0026))                               # грудина
+for a_, b_, w_ in LINES:
+    paint(BODY, lambda p, a_=a_, b_=b_, w_=w_: min(-p.y - .02, -tank_f(p), seg_f(p, a_, b_, w_)), "ink")
+paint(HEAD, lambda p: min(FRONT(p), seg_f(p, (-.04, 1.877), (.04, 1.877), .0016)), "ink")   # морщина на лбу
+for s in S:                                                          # линия низа дельты спереди
+    c = J[s] + Vector((s * .015, -.005, 0))
+    paint(ARMS[s], lambda p, c=c: min(.025 - abs(((p - c) / .1).length - 1.02) * 4, -p.y + .03, c.z - .035 - p.z), "ink")
 for s in S:                                                          # мел на предплечьях
     w = W[s]; d = (E[s] - W[s]).normalized()
     paint(ARMS[s], lambda p, w=w, d=d: .09 - (p - w).dot(d), "chalk")
@@ -448,6 +455,16 @@ for s in S:
             f.material_index = 1
     bm.to_mesh(o.data); bm.free()
     SHOES[s] = o
+
+# ---------------------------------------------------------------- голова крупнее (как на крупных планах)
+bpy.context.view_layer.update()
+HB = Vector((0, .01, 1.66))
+for o in [HEAD, NOSE] + EARS:
+    mw, mi = o.matrix_world.copy(), o.matrix_world.inverted()
+    for v in o.data.vertices:
+        v.co = mi @ (HB + (mw @ v.co - HB) * 1.12)
+    o.data.update()
+
 
 # ---------------------------------------------------------------- поза «идёт на камеру» (как на референсе)
 def rot_about(p, piv, axis, ang):
@@ -556,4 +573,4 @@ shot("v2_back.png", (-1.4, 4.6, 1.2), (0, 0, 1.0), 50)
 shot("v3_side.png", (4.8, -.3, 1.1), (0, 0, 1.0), 50)
 shot("v4_face34.png", (.45, -1.05, 1.83), (0, -.02, 1.80), 60)
 shot("v5_face.png", (0, -1.15, 1.81), (0, 0, 1.80), 60)
-shot("v6_torso.png", (.9, -2.1, 1.4), (.05, 0, 1.3), 50)
+shot("v6_bust.png", (0, -1.75, 1.55), (0, 0, 1.52), 50)
