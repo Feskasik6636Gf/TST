@@ -120,7 +120,7 @@ const buildPotato = (W: number, H: number) => {
   };
   plants(FX, FZ, 18, 14, 1.6, 1.4, 1);
   const garden = new THREE.Group(); garden.position.set(VX, 0, GZ); { const g = plants(0, 0, 9, 4, 1.4, 1.5, 2); scene.remove(g); garden.add(g); } scene.add(garden);
-  const farm = new THREE.Group(); for (let i = 0; i < 9; i++) { const g = plants((i % 3) * 36 - 36, 0, 12, 8, 2, 2.4, 10 + i); scene.remove(g); const w = new THREE.Group(); w.add(g); w.position.set(VX - 120 + (i % 3) * 70, 0, -120 - Math.floor(i / 3) * 40); farm.add(w); } scene.add(farm); farm.visible = false;
+  const farm = new THREE.Group(); for (let i = 0; i < 9; i++) { const g = plants((i % 3) * 36 - 36, 0, 12, 8, 2, 2.4, 10 + i); scene.remove(g); const w = new THREE.Group(); w.add(g); w.position.set(VX - 20 + (i % 3) * 36 - 36, 0, -90 - Math.floor(i / 3) * 24); farm.add(w); } scene.add(farm); farm.visible = false;
 
   // fence round the royal field
   { const post = new THREE.CylinderGeometry(0.08, 0.1, 1.5, 6); const rail = new THREE.BoxGeometry(2, 0.09, 0.09); const wood = L("#7a5232");
@@ -130,6 +130,7 @@ const buildPotato = (W: number, H: number) => {
   { const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.06, 6, 8), L("#5a3a22")); pole.position.set(-17, 3, 13); scene.add(pole);
     const fl = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 1.4), new THREE.MeshLambertMaterial({ color: "#d9a441", side: THREE.DoubleSide })); fl.position.set(-15.9, 5.2, 13); scene.add(fl); }
 
+  let tableG: THREE.Group;
   // village
   { const R = rng(9); const hutM = L("#d8c4a0"), roofM = L("#a8843c"), doorM = L("#4a3020");
     const hut = (x: number, z: number, ry: number, s = 1) => { const g = new THREE.Group(); const b = new THREE.Mesh(new THREE.BoxGeometry(5, 2.8, 4), hutM); b.position.y = 1.4; const r = new THREE.Mesh(new THREE.ConeGeometry(4.4, 2.4, 4), roofM); r.position.y = 4; r.rotation.y = Math.PI / 4; r.scale.set(1, 1, 0.8);
@@ -144,7 +145,7 @@ const buildPotato = (W: number, H: number) => {
     // table with bowls
     const table = new THREE.Group(); const top = new THREE.Mesh(new THREE.BoxGeometry(4.2, 0.12, 1.5), L("#8a5a32")); top.position.y = 0.82; table.add(top);
     for (const [x, z] of [[-1.9, -0.6], [1.9, -0.6], [-1.9, 0.6], [1.9, 0.6]]) { const l = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.8, 0.12), L("#6a4426")); l.position.set(x, 0.4, z); table.add(l); }
-    table.position.set(VX, 0, 0); table.traverse((o: any) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } }); scene.add(table);
+    table.position.set(VX, 0, 0); tableG = table; table.traverse((o: any) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } }); scene.add(table);
     void R; }
   const bowls: { bowl: THREE.Mesh; pots: THREE.Mesh[] }[] = [];
   const potatoGeo = new THREE.SphereGeometry(0.17, 10, 8); potatoGeo.scale(1.2, 0.8, 0.9);
@@ -167,7 +168,7 @@ const buildPotato = (W: number, H: number) => {
     for (const s of [-1, 1]) { const w = new THREE.Mesh(new THREE.BoxGeometry(0.6, 10, 28), wallM); w.position.set(PX + s * 18, 5, 0); scene.add(w); }
     const carpet = new THREE.Mesh(new THREE.PlaneGeometry(4.5, 26), L("#a8283a")); carpet.rotation.x = -Math.PI / 2; carpet.position.set(PX, 0.04, 0); scene.add(carpet);
     for (const x of [-9, -4.5, 4.5, 9]) { const c = new THREE.Mesh(new THREE.CylinderGeometry(0.6, 0.7, 9.6, 12), L("#efe4cc")); c.position.set(PX + x, 4.8, -9); c.castShadow = true; scene.add(c); }
-    for (const x of [-11, 0, 11]) { const wd = new THREE.Mesh(new THREE.PlaneGeometry(3, 5), new THREE.MeshBasicMaterial({ color: "#fff1c4" })); wd.position.set(PX + x, 5.2, -13.65); scene.add(wd); }
+    for (const x of [-11, 0, 11]) { const wd = new THREE.Mesh(new THREE.PlaneGeometry(2, 3.2), new THREE.MeshBasicMaterial({ color: "#f4e4b4" })); wd.position.set(PX + x, 5.2, -13.65); scene.add(wd); }
     for (const x of [-6.5, 6.5]) { const b = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 5), new THREE.MeshLambertMaterial({ color: "#7a1f3a", side: THREE.DoubleSide })); b.position.set(PX + x, 6, -13.6); scene.add(b); }
     const th = new THREE.Group(); const seat = new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.8, 1.4), L("#7a1f3a")); seat.position.y = 0.4; const bk = new THREE.Mesh(new THREE.BoxGeometry(1.8, 3, 0.3), L("#e8b83a")); bk.position.set(0, 1.6, -0.6); th.add(seat, bk); th.position.set(PX, 0, -9); th.traverse((o: any) => { if (o.isMesh) o.castShadow = true; }); scene.add(th);
     const pl = new THREE.PointLight("#ffd9a0", 55, 40, 1.4); pl.position.set(PX, 7, -1); scene.add(pl);
@@ -207,7 +208,7 @@ const buildPotato = (W: number, H: number) => {
     setNight(S.night ? lerp(S.night[0], S.night[1], ease(lt / (S.b - S.a))) : 0);
     for (const p of all) p.mesh.visible = false; for (const p of potatoes) p.visible = false; for (const s of sacks) s.visible = false; goldP.visible = false; goldGlow.visible = false; cartG.visible = false;
     farm.visible = false; garden.scale.set(1, 0.01, 1);
-    for (const b of bowls) { b.bowl.visible = false; for (const p of b.pots) p.visible = false; }
+    tableG.visible = false; for (const b of bowls) { b.bowl.visible = false; for (const p of b.pots) p.visible = false; }
     const c = camAt(S.keys, lt); camera.position.copy(c.p); camera.fov = c.fov; camera.updateProjectionMatrix(); camera.lookAt(c.q);
     sun.target.position.set(c.q.x, 0, c.q.z); sun.position.set(c.q.x - 30, 45, c.q.z + 22); moonL.target.position.copy(sun.target.position);
     const ctx: Ctx = {
@@ -216,7 +217,7 @@ const buildPotato = (W: number, H: number) => {
       potato: (i, x, y, z, s = 1) => { const m = potatoes[i % potatoes.length]; m.visible = true; m.position.set(x, y, z); m.scale.setScalar(s); },
       sack: (i, x, y, z, s = 1) => { const m = sacks[i % sacks.length]; m.visible = true; m.position.set(x, y, z); m.scale.setScalar(s); m.rotation.z = 0.3 + i; },
       setGarden: (k) => { garden.scale.set(1, Math.max(0.01, k), 1); },
-      setBowls: (full) => { for (const b of bowls) { b.bowl.visible = true; b.pots.forEach((p, i) => (p.visible = full > 0 && i < full * 3)); } },
+      setBowls: (full) => { tableG.visible = true; for (const b of bowls) { b.bowl.visible = true; b.pots.forEach((p, i) => (p.visible = full > 0 && i < full * 3)); } },
       cart: (x, on) => { cartG.visible = true; cartG.position.set(x, 0, 6); for (let i = 0; i < 4; i++) { const s = sacks[i]; s.visible = true; s.position.set(x + (i % 2 - 0.5) * 1.2, 1.35, 6 + (i < 2 ? -0.4 : 0.4)); s.rotation.set(0, 0, 1.3); s.scale.setScalar(on); } },
       gold: (x, y, z, s) => { goldP.visible = true; goldP.position.set(x, y + Math.sin(t * 3) * 0.06, z); goldP.scale.set(1.25 * s, 0.8 * s, 0.95 * s); goldP.rotation.y = t * 1.5; goldGlow.visible = true; goldGlow.position.copy(goldP.position); goldGlow.scale.setScalar(3.4 * s); },
     };
@@ -270,7 +271,7 @@ function buildShots(): Shot[] {
     c.setBowls(0);
     [-1.5, -0.5, 0.5, 1.5].forEach((x, i) => peas(c, i, VX + x * 1.0, -1.2, sadFace, { sit: true, bob: 0 })); wom(c, 0, VX - 3.5, 3, sadFace); wom(c, 1, VX + 3.8, 2.6, sadFace);
   });
-  add(12.2, 14.0, [[0, [VX - 20, 34, 70], [VX - 40, 0, -60], 50], [1.8, [VX - 30, 14, 20], [VX - 50, 0, -70], 44]], (c) => { c.setGarden(1); }, { far: 1 });
+  add(12.2, 14.0, [[0, [VX - 50, 40, -30], [VX, 0, -100], 50], [1.8, [VX - 30, 14, -50], [VX, 0, -100], 44]], (c) => { c.setGarden(1); }, { far: 1 });
   add(14.0, 16.4, [[0, [VX - 0.5, 1.8, 6], [VX, 1.1, 0], 38], [2.4, [VX + 1.5, 1.6, 4.4], [VX, 1.1, 0], 33]], (c) => {
     c.setBowls(1);
     [-1.5, -0.5, 0.5, 1.5].forEach((x, i) => peas(c, i, VX + x, -1.2, happy, { sit: true, armR: { sh: 0.8, el: 1.3 } })); wom(c, 0, VX - 3, -0.4, happy); wom(c, 1, VX + 3.2, -0.2, happy);
@@ -288,12 +289,12 @@ function buildShots(): Shot[] {
     if (th) { const k = (c.lt - 0.8) / 1.2; c.potato(0, VX + 1 + k * 5, 1.8 + Math.sin(k * 3.14) * 2.2, 0, 2); }
   });
   // 5 — the king sends sacks, they dump them
-  add(24.3, 26.7, [[0, [VX - 12, 2, 12], [VX - 12, 1, 6], 40], [2.4, [VX - 2, 2, 12], [VX - 2, 1, 6], 40]], (c) => {
+  add(24.3, 26.7, [[0, [VX - 12, 2.2, 17], [VX - 12, 1, 6], 38], [2.4, [VX - 2, 2.2, 17], [VX - 2, 1, 6], 38]], (c) => {
     const x = VX - 12 + c.lt * 4.4; c.cart(x, 1.2);
     c.put(c.guards[0], x - 2.5, 6.2, { face: F("half", "flat", "line", 0.5), walk: walkP(c.t), armR: { sh: 0.8, el: 0.4 } });
     peas(c, 1, VX + 3, 3, F("half", "worried", "frown", -0.4)); wom(c, 3, VX + 7, 2, F("half", "worried", "frown", -0.4));
   });
-  add(26.7, 28.5, [[0, [VX - 5, 1.1, 10], [VX, 0.8, 14], 42], [1.8, [VX + 3, 1.3, 9], [VX, 0.8, 14], 40]], (c) => {
+  add(26.7, 28.5, [[0, [VX - 8, 2.2, 3], [VX, 0.9, 11], 42], [1.8, [VX + 6, 2.2, 3], [VX, 0.9, 11], 40]], (c) => {
     [-4, -1.5, 1.5, 4].forEach((x, i) => { const ph = ease((c.lt - i * 0.18) / 0.4); peas(c, 8 + i, VX + x, 9, F("squint", "angry", "o", 0.4), { armR: { sh: lerp(0.4, 2.5, ph), el: lerp(1.2, 0.2, ph) } });
       const k = Math.min(1, Math.max(0, (c.lt - i * 0.18 - 0.1) / 0.6)); c.potato(i * 2, VX + x * 0.9, 1.4 + Math.sin(k * 3.14) * 2.6 - k * 1.2, lerp(9, 14.8, k), 2); c.potato(i * 2 + 1, VX + x * 0.9 + 0.7, 0.12, 14.6, 2); });
     c.potato(10, VX - 6, 0.12, 14.8, 2); c.potato(11, VX + 5, 0.12, 15.2, 2); c.potato(12, VX - 2, 0.12, 15, 2);
@@ -329,7 +330,7 @@ function buildShots(): Shot[] {
   add(65.0, 67.7, [[0, [VX - 3, 1.3, 8], [VX, 1.5, 0], 40], [2.7, [VX + 3, 1.4, 6], [VX, 1.5, 0], 34]], (c) => { [-1.5, 0, 1.5].forEach((x, i) => peas(c, i + 12, VX + x, 0, F("happy", "smug", "grin", x < 0 ? 0.5 : -0.5), { armR: { sh: 2.7, el: 0.1 }, sway: Math.sin(c.t * 6 + i) * 2 })); wom(c, 4, VX + 3, 0.5, F("happy", "smug", "grin", -0.5)); }, {});
   add(67.7, 68.9, [[0, [PX, 1.6, 2.4], [PX, 1.72, -3], 32], [1.2, [PX, 1.68, 1.2], [PX, 1.74, -3], 27]], (c) => { kingAt(c, PX, -3, F("closed" as any, "smug", "smile", 0.1), { armL: { sh: 0.5, el: 1.0 }, armR: { sh: 0.5, el: 1.0 } }); });
   add(68.9, 71.3, [[0, [PX + 4, 1.5, 4], [PX + 5.5, 1.5, -3], 38], [2.4, [PX + 8, 1.6, 3], [PX + 5, 1.5, -3], 34]], (c) => { c.hist.forEach((p, i) => c.put(p, PX + 3 + i * 2.2, -4 + (i % 2) * 0.4, { face: F("open" as any, "angry", "open", i % 2 ? -0.5 : 0.5), armR: { sh: 1.5 + Math.sin(c.t * 8 + i) * 0.4, el: 0.3, hold: i === 1 ? bookHold : undefined }, armL: { sh: 0.9, el: 0.8 }, sway: Math.sin(c.t * 10 + i) * 3 })); });
-  add(71.3, 74.0, [[0, [VX - 130, 5, 40], [VX - 150, 2, -40], 50], [2.7, [VX - 120, 60, 80], [VX - 150, 0, -40], 56]], (c) => { c.setGarden(1); }, { far: 1 });
+  add(71.3, 74.0, [[0, [VX - 40, 3, -60], [VX, 1.5, -100], 50], [2.7, [VX - 30, 50, -20], [VX, 0, -105], 56]], (c) => { c.setGarden(1); }, { far: 1 });
   // finale — echo of the hook at night
   add(74.0, 75.6, [[0, [3, 1.5, 18], [0, 1.5, 10], 40], [1.6, [0, 1.6, 16], [0, 1.5, 10], 36]], (c) => { guardStand(c, 0, -2, 12.4, true, { face: F("half", "flat", "o", 0.5, { look: [-0.9, -0.3] }) }); guardStand(c, 1, 3, 12.4, true); peas(c, 2, 0.5 + c.lt * 0.4, 8.6, F("happy", "smug", "grin", -0.5), { lean: 0.15, walk: walkP(c.t), armR: { sh: 1.0, el: 1.7, hold: potatoHold } }); }, { night: [0.5, 0.9] });
   add(75.6, 77.4, [[0, [12, 14, 40], [0, 0.5, 2], 44], [1.8, [4, 9, 34], [0, 0.5, 2], 42]], (c) => { for (let k = 0; k < 6; k++) guardStand(c, k, -12 + k * 4.8, 12.4, true); for (let i = 0; i < 8; i++) { const k = (c.lt * 0.5 + i * 0.13) % 1; peas(c, i, -12 + i * 3.2, lerp(6, 14.5, k), F("happy", "smug", "grin", 0), { walk: walkP(c.t, i), armR: { sh: 1.0, el: 1.7, hold: potatoHold } }); } }, { night: [0.9, 1] });
