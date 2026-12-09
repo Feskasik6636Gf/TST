@@ -30,9 +30,8 @@ jobs:
         id: ph
         with: {path: cartoon-kit/rick-match/assets, key: polyhaven-kit-v1}
       - run: |
-          sudo apt-get update -qq && sudo apt-get install -y -qq libxi6 libxkbcommon0 libsm6 libgl1 libxrender1 libxfixes3 >/dev/null
-          pip install -q numpy pillow scipy opencv-python
-          python3 -c "import numpy,PIL,scipy,cv2; print('py ok')"; ls cartoon-kit/rick-match/stories/02-potato/rig/parts | head -3
+          sudo apt-get update -qq && sudo apt-get install -y -qq libxi6 libxkbcommon0 libsm6 libgl1 libxrender1 libxfixes3 python3-numpy python3-pil python3-scipy python3-opencv >/dev/null
+          /usr/bin/python3 -c "import numpy,PIL,scipy,cv2; print('py ok')"; ls cartoon-kit/rick-match/stories/02-potato/rig/parts | head -3
       - if: steps.ph.outputs.cache-hit != 'true'
         run: python3 -I cartoon-kit/.claude/skills/rick-style-short/scripts/polyhaven.py kit --assets $PWD/cartoon-kit/rick-match/assets --yes | tail -2
       - name: Render frames
