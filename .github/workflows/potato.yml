@@ -32,7 +32,7 @@ jobs:
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg libnss3 libatk1.0-0 libatk-bridge2.0-0 libcups2 libdrm2 libxkbcommon0 libxcomposite1 libxdamage1 libxrandr2 libgbm1 libasound2t64 libpango-1.0-0 libcairo2 || true
       - run: npx remotion browser ensure
       - name: Render
-        run: npx remotion render PotatoFilm out.mp4 --gl=angle --concurrency=4 --crf=18 --log=error
+        run: npx remotion render PotatoFilm out.mp4 --gl=swangle --concurrency=4 --crf=18 --log=error
       - name: Phone copy under 30 MB
         run: ffmpeg -y -loglevel error -i out.mp4 -c:v libx264 -b:v 2800k -maxrate 3400k -bufsize 6000k -preset slow -c:a aac -b:a 128k -movflags +faststart out_phone.mp4 && ls -la out*.mp4
       - uses: actions/upload-artifact@v4
