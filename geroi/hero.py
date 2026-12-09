@@ -75,6 +75,9 @@ def lin(x):
     return tuple(((int(x[i:i + 2], 16) / 255) ** 2.2) for i in (1, 3, 5)) + (1,)
 
 
+PACK = {'sd_delt': 'pk_cont.0', 'sd_delt_w': 'pk_cont.1', 'sd_jaw': 'pk_cont.2', 'sd_jaw_w': 'pk_cont.3', 'sd_hair': 'pk_head.0', 'sd_beard': 'pk_head.1', 'sd_mouth': 'pk_head.2', 'sd_ao': 'pk_head.3', 'sd_hem': 'pk_trim.0', 'sd_stripe': 'pk_trim.1', 'sd_band': 'pk_trim.2', 'sd_glove': 'pk_trim.3', 'sd_trim': 'pk_top.0', 'sd_yoke': 'pk_top.1', 'sd_zip': 'pk_top.2', 'sd_sock': 'pk_top.3'}
+
+
 class N:
     """Короткая запись для узлов материала."""
     def __init__(self, name):
@@ -116,14 +119,30 @@ class N:
                 self.link(v, x.inputs[i])
         return x.outputs[2]
 
+    def src(self, name):
+        """Сокет со значением атрибута; имена из PACK лежат по 4 в одном цветовом атрибуте (лимит EEVEE)."""
+        name = PACK.get(name, name)
+        if "." not in name:
+            return self.n("ShaderNodeAttribute", attribute_name=name).outputs["Fac"]
+        base, i = name.split("."); i = int(i)
+        if not hasattr(self, "_sep"):
+            self._sep = {}
+        if base not in self._sep:
+            a = self.n("ShaderNodeAttribute", attribute_name=base)
+            sp = self.n("ShaderNodeSeparateColor"); self.link(a.outputs["Color"], sp.inputs[0])
+            self._sep[base] = (a, sp)
+        a, sp = self._sep[base]
+        return a.outputs["Alpha"] if i == 3 else sp.outputs[i]
+
     def attr(self, name, lo, hi=None):
         """1, если значение атрибута в [lo, hi]."""
-        a, c = self.n("ShaderNodeAttribute", attribute_name=name), self.n("ShaderNodeMath", operation="GREATER_THAN")
-        self.link(a.outputs["Fac"], c.inputs[0]); c.inputs[1].default_value = lo
+        fa = self.src(name)
+        c = self.n("ShaderNodeMath", operation="GREATER_THAN")
+        self.link(fa, c.inputs[0]); c.inputs[1].default_value = lo
         if hi is None:
             return c.outputs[0]
         d, e = self.n("ShaderNodeMath", operation="LESS_THAN"), self.n("ShaderNodeMath", operation="MULTIPLY")
-        self.link(a.outputs["Fac"], d.inputs[0]); d.inputs[1].default_value = hi
+        self.link(fa, d.inputs[0]); d.inputs[1].default_value = hi
         self.link(c.outputs[0], e.inputs[0]); self.link(d.outputs[0], e.inputs[1])
         return e.outputs[0]
 
@@ -171,14 +190,12 @@ def layer(col, attr, k, edge=False, lo=0):
 col = b.mix(L, SKIN[1], SKIN[0])
 if H.get("hair_style", "spiky") != "bald":
     col = b.mix(b.attr("sd_hair", 0), col, b.mix(L, HAIR[1], HAIR[0]))
-_ao = b.n("ShaderNodeAttribute", attribute_name="sd_ao")
 _m = b.n("ShaderNodeMix", data_type="RGBA", blend_type="MULTIPLY")
-b.link(_ao.outputs["Fac"], _m.inputs[0]); b.link(col, _m.inputs[6]); _m.inputs[7].default_value = lin(H.get("ao_color", "#B8909A"))
+b.link(b.src("sd_ao"), _m.inputs[0]); b.link(col, _m.inputs[6]); _m.inputs[7].default_value = lin(H.get("ao_color", "#B8909A"))
 col = _m.outputs[2]
 def contour(col, dname, wname, width):
-    ad, aw = b.n("ShaderNodeAttribute", attribute_name=dname), b.n("ShaderNodeAttribute", attribute_name=wname)
     ab, mw, sub, lt = (b.n("ShaderNodeMath", operation=o) for o in ("ABSOLUTE", "MULTIPLY", "SUBTRACT", "LESS_THAN"))
-    b.link(ad.outputs["Fac"], ab.inputs[0]); b.link(aw.outputs["Fac"], mw.inputs[0]); mw.inputs[1].default_value = width
+    b.link(b.src(dname), ab.inputs[0]); b.link(b.src(wname), mw.inputs[0]); mw.inputs[1].default_value = width
     b.link(ab.outputs[0], sub.inputs[0]); b.link(mw.outputs[0], sub.inputs[1]); b.link(sub.outputs[0], lt.inputs[0]); lt.inputs[1].default_value = 0
     return b.mix(lt.outputs[0], col, INK)
 
@@ -382,8 +399,16 @@ for v in me.vertices:
         pv = max(pv, .25)
     push.append(pv)
 tank, short, mouth = REG["sd_tank"], REG["sd_short"], REG["sd_mouth"]
+packs = {}
 for n, d in REG.items():
-    me.attributes.new(n, "FLOAT", "POINT").data.foreach_set("value", d)
+    if n in PACK:
+        base, i = PACK[n].split(".")
+        packs.setdefault(base, [[0.0] * len(d) for _ in range(4)])[int(i)] = d
+    else:
+        me.attributes.new(n, "FLOAT", "POINT").data.foreach_set("value", d)
+for base, ch in packs.items():
+    flat = [c for q in zip(*ch) for c in q]
+    me.attributes.new(base, "FLOAT_COLOR", "POINT").data.foreach_set("color", flat)
 g = h.vertex_groups.new(name="cloth")
 for i, w in enumerate(push):
     if w > 0:
