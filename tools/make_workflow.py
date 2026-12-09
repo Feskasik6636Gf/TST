@@ -26,7 +26,7 @@ jobs:
       matrix:
         include:
 """
-for c in (inc[:1] if TEST else inc):
+for c in ([dict(scene=1, a=1, b=3, name='s1_0001')] if TEST else inc):
     y += "          - {scene: %d, a: %d, b: %d, name: %s}\n" % (c["scene"], c["a"], c["b"], c["name"])
 y += """    steps:
       - uses: actions/checkout@v4
@@ -43,7 +43,7 @@ y += """    steps:
         id: ph
         with: {path: cartoon-kit/rick-match/assets, key: polyhaven-kit-v1}
       - run: |
-          sudo apt-get update -qq && sudo apt-get install -y -qq libxi6 libxkbcommon0 libsm6 libgl1 libxrender1 libxfixes3 python3-numpy python3-pil python3-scipy python3-opencv >/dev/null
+          for i in 1 2 3; do sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg libxi6 libxkbcommon0 libsm6 libgl1 libxrender1 libxfixes3 python3-numpy python3-pil python3-scipy python3-opencv >/dev/null && break; sleep 15; done
           /usr/bin/python3 -c "import numpy,PIL,scipy,cv2; print('py ok')"; ls cartoon-kit/rick-match/stories/02-potato/rig/parts | head -3
       - if: steps.ph.outputs.cache-hit != 'true'
         run: python3 -I cartoon-kit/.claude/skills/rick-style-short/scripts/polyhaven.py kit --assets $PWD/cartoon-kit/rick-match/assets --yes | tail -2
@@ -73,7 +73,9 @@ y += """    steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with: {path: chunks}
-      - run: python3 tools/assemble.py
+      - run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-dejavu-core >/dev/null
+          python3 tools/assemble.py
       - name: Publish result to branch render-output
         run: |
           git config user.name "render-bot"; git config user.email "render-bot@users.noreply.github.com"
