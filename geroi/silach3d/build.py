@@ -231,15 +231,6 @@ def iso_cut(bm, f):
     bmesh.ops.triangulate(bm, faces=bm.faces[:])
     val = {v: f(v.co) for v in bm.verts}
     newv = set()
-    for e in [e for e in bm.edges if val[e.verts[0]] * val[e.verts[1]] < 0]:     # близкие точки: просто на линию
-        a_, b_ = e.verts
-        if val[a_] * val[b_] >= 0:
-            continue
-        t = val[a_] / (val[a_] - val[b_])
-        if t < .2 and abs(val[a_]) < .004:
-            a_.co = a_.co.lerp(b_.co, t); val[a_] = 0.0
-        elif t > .8 and abs(val[b_]) < .004:
-            b_.co = a_.co.lerp(b_.co, t); val[b_] = 0.0
     for e in [e for e in bm.edges if val[e.verts[0]] * val[e.verts[1]] < 0]:
         a_, b_ = e.verts
         t = val[a_] / (val[a_] - val[b_])
@@ -311,11 +302,11 @@ for s in S:
 def hairline(p):
     side = smooth01((abs(p.x) - .068) / .02) * smooth01((p.y + .075) / .03)
     back = smooth01((p.y - .02) / .05)
-    return min(p.z - (1.795 - .095 * side - .05 * back), 1.83 - p.z)       # короткие виски и затылок под блоком
+    return min(p.z - (1.818 - .115 * side - .06 * back), 1.84 - p.z)       # короткие виски и затылок под блоком
 
 
 HAIR.append(shell(HEAD, "HairCap", hairline, lambda p: .006, M["hair"], solid=.006))
-top = box("FlatTop", (0, .016, 1.848), (.204, .214, .118), M["hair"], .032)       # от линии роста волос, стенки вертикальные
+top = box("FlatTop", (0, .016, 1.872), (.204, .214, .118), M["hair"], .032)       # от линии роста волос, стенки вертикальные
 HAIR.append(top)
 fy = min(v.co.y for v in BODY.data.vertices if abs(v.co.x) < .02 and abs(v.co.z - 1.065) < .01)
 bk = bpy.data.meshes.new("Buckle"); bm = bmesh.new()
