@@ -23,16 +23,16 @@
    "#7A2A1E"
   ],
   "beard": [
-   "#B9482A",
-   "#6E2A1E"
+   "#C9542F",
+   "#7A2A1E"
   ],
   "brows": "#7A2A1E",
   "eyes": "#5A3A2A",
   "hair_style": "flat",
-  "flat_h": 0.02,
+  "flat_h": 0.04,
   "hair_low": -0.018,
   "top": "tank",
-  "neck_depth": 0.16,
+  "neck_depth": 0.15,
   "shirt": [
    "#2F58CC",
    "#1C2F7A"
@@ -82,28 +82,12 @@
    "#22357A"
   ],
   "flat_side": 0.01,
-  "neck_u": 9.0,
+  "neck_u": 6.0,
   "belt_w": 0.046,
   "targets": [
    [
     "torso/torso-vshape-incr",
     1.0
-   ],
-   [
-    "arms/l-upperarm-scale-horiz-incr",
-    0.5
-   ],
-   [
-    "arms/r-upperarm-scale-horiz-incr",
-    0.5
-   ],
-   [
-    "arms/l-upperarm-scale-depth-incr",
-    0.4
-   ],
-   [
-    "arms/r-upperarm-scale-depth-incr",
-    0.4
    ],
    [
     "head/head-scale-horiz-incr",
@@ -116,6 +100,30 @@
    [
     "neck/neck-scale-horiz-incr",
     0.4
+   ],
+   [
+    "arms/l-upperarm-scale-horiz-incr",
+    0.8
+   ],
+   [
+    "arms/l-upperarm-scale-depth-incr",
+    0.8
+   ],
+   [
+    "arms/r-upperarm-scale-horiz-incr",
+    0.8
+   ],
+   [
+    "arms/r-upperarm-scale-depth-incr",
+    0.8
+   ],
+   [
+    "arms/l-upperarm-shoulder-muscle-incr",
+    0.8
+   ],
+   [
+    "arms/r-upperarm-shoulder-muscle-incr",
+    0.8
    ]
   ]
  }

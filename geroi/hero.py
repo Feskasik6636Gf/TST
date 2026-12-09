@@ -169,7 +169,9 @@ def layer(col, attr, k, edge=False, lo=0):
 col = b.mix(L, SKIN[1], SKIN[0])
 if H.get("hair_style", "spiky") != "bald":
     col = b.mix(b.attr("sd_hair", 0), col, b.mix(L, HAIR[1], HAIR[0]))
-col = b.mix(b.attr("sd_seam", 0), col, INK)
+SW = H.get("seam_w", .0032)
+col = b.mix(b.attr("sd_seam_a", -SW, SW), col, INK)
+col = b.mix(b.attr("sd_seam_h", -SW, SW), col, INK)
 for a, k, e in (("sd_beard", "beard", False), ("sd_glove", "gloves", True), ("sd_sock", "socks", True)):
     if k in H:
         col = layer(col, a, k, e)
@@ -266,7 +268,7 @@ CUT = {"shorts": knee + .17, "knee": knee + .04, "capri": knee - .20, "long": an
 LOW = hips + H.get("top_low", -.05)
 WAIST = hips + H.get("waist", .05)
 _t = None
-REG = {k: [] for k in ("sd_seam", "sd_tank", "sd_short", "sd_hair", "sd_mouth", "sd_beard", "sd_glove", "sd_sock", "sd_trim", "sd_yoke", "sd_zip",
+REG = {k: [] for k in ("sd_seam_a", "sd_seam_h", "sd_tank", "sd_short", "sd_hair", "sd_mouth", "sd_beard", "sd_glove", "sd_sock", "sd_trim", "sd_yoke", "sd_zip",
                        "sd_hem", "sd_stripe", "sd_belt", "sd_band")}
 hair, push = REG["sd_hair"], []
 PF = Vector((0, yf + .065, mz - .088))            # шов головы: под подбородком -> основание черепа
@@ -291,9 +293,10 @@ for v in me.vertices:
     hole = lerp(.30, .145, (z - (sh.z - .20)) / .15) - x
     # швы: рука вставлена в плечо, голова сидит на шее
     S0 = Vector((sg * SHL.x, SHL.y, SHL.z)) + Vector((-sg * H.get("seam_in", .03), 0, .02))
-    sa = (.0034 - abs((v.co - S0).dot(dr))) if (v.co - S0).length < .2 else OFF
-    sh_ = (.0034 - abs((v.co - PF).dot(NH))) if x < .095 and z > neck - .03 and z < ez else OFF
-    REG["sd_seam"].append(max(sa, sh_))
+    da = (v.co - S0).dot(dr)
+    REG["sd_seam_a"].append(da if (v.co - S0).length < .26 else math.copysign(9, da))
+    dh = (v.co - PF).dot(NH)
+    REG["sd_seam_h"].append(dh if x < .11 and z > neck - .06 and z < ez + .02 else math.copysign(9, dh))
     # верх
     if TOP_ == "tank":
         a = OFF if isarm else min(hole, nk, z - LOW)
@@ -317,8 +320,9 @@ for v in me.vertices:
     REG["sd_hem"].append(min(c, .016 - (z - CUT)))
     REG["sd_stripe"].append(min(c, v.normal.x * sg - .86, hips - .04 - z))
     REG["sd_belt"].append(OFF if isarm else min(H.get("belt_w", .034) - abs(z - (hips + .075)), .33 - x))
-    REG["sd_band"].append(min(wrist - .005, .055 - wrist) if isarm else OFF)
-    REG["sd_glove"].append(.005 - wrist if isarm else OFF)
+    nearh = t > .7 and rad < .2
+    REG["sd_band"].append(min(wrist - .005, .055 - wrist) if nearh else OFF)
+    REG["sd_glove"].append(.005 - wrist if nearh else OFF)
     REG["sd_sock"].append((ankle + H.get("sock_h", .10)) - z)
     # голова
     tt = (y - yf) / (yb - yf)
