@@ -1,0 +1,27 @@
+name: render-characters
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - characters/build_chars.py
+      - .github/workflows/render.yml
+permissions:
+  contents: write
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Blender
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq blender xvfb
+      - name: Render
+        run: xvfb-run -a blender -b -P characters/build_chars.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lineup_3d
+          path: characters/out/
+      - name: Commit render
+        run: |
+          git config user.name "github-actions"; git config user.email "actions@github.com"
+          git add -f characters/out/lineup_3d_v1.png
+          git commit -m "Render 3D lineup v1 [skip ci]" && git push || true
